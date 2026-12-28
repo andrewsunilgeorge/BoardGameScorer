@@ -1,0 +1,159 @@
+{
+  "app": {
+    "title": "Board Game Scorer",
+    "shortTitle": "GameScorer"
+  },
+  "nav": {
+    "play": "Play",
+    "players": "Players",
+    "history": "History",
+    "settings": "Settings"
+  },
+  "common": {
+    "add": "Add",
+    "cancel": "Cancel",
+    "close": "Close",
+    "confirm": "Confirm",
+    "delete": "Delete",
+    "edit": "Edit",
+    "save": "Save",
+    "back": "Back",
+    "next": "Next",
+    "done": "Done",
+    "clear": "Clear",
+    "guest": "Guest",
+    "optional": "Optional",
+    "pts": "pts",
+    "round": "Round {{count}}",
+    "rounds": "{{count}} rounds",
+    "playersCount": "{{count}} players",
+    "winsCount": "{{count}} wins",
+    "gamesCount": "{{count}} games"
+  },
+  "modes": {
+    "generic": {
+      "name": "Generic Scorer",
+      "description": "Flexible score tracker for any board or card game."
+    }
+  },
+  "setup": {
+    "title": "New Game",
+    "gameMode": "Game Mode",
+    "sessionTitle": "Game Name",
+    "sessionTitlePlaceholder": "e.g. Friday Night Catan",
+    "loadGroup": "Load a Group",
+    "noGroups": "No saved groups yet.",
+    "players": "Players",
+    "addGuestPlaceholder": "Add guest player...",
+    "addSavedPlayers": "Saved Players",
+    "noSavedPlayers": "No saved players yet. Add a guest above or create players in the Players tab.",
+    "selectedPlayers": "Playing ({{count}})",
+    "rules": "Game Rules",
+    "winCondition": "Win Condition",
+    "highestWins": "Highest score wins",
+    "lowestWins": "Lowest score wins",
+    "startingScore": "Starting Score",
+    "targetScore": "Target Score",
+    "targetScorePlaceholder": "None",
+    "startGame": "Start Game",
+    "minPlayersError": "Add at least 1 player to start.",
+    "activeGameBanner": "You have an active game in progress.",
+    "resumeGame": "Resume Game",
+    "discardGame": "Discard"
+  },
+  "game": {
+    "scoreRound": "Score Round",
+    "undo": "Undo",
+    "roundLog": "Round Log",
+    "finishGame": "Finish Game",
+    "newGame": "New Game",
+    "playAgain": "Play Again",
+    "keepPlaying": "Keep Playing",
+    "targetLabel": "Target: {{score}}",
+    "targetReachedTitle": "Target score reached!",
+    "targetReachedReason": "A player has reached the target score of {{score}}.",
+    "noEntriesYet": "No scores recorded yet. Tap a player or use +/- to begin.",
+    "rankBadge": "#{{rank}}",
+    "tiedBadge": "Tied #{{rank}}",
+    "pendingDelta": "Pending {{delta}}",
+    "numpad": {
+      "title": "Update Score",
+      "current": "Current",
+      "newTotal": "New Total",
+      "apply": "Apply",
+      "presets": "Quick Add"
+    },
+    "roundFlow": {
+      "title": "Score Round {{round}}",
+      "stepOf": "Player {{current}} of {{total}}",
+      "reviewTitle": "Review Round {{round}}",
+      "commitRound": "Save Round",
+      "skipZero": "0 pts"
+    },
+    "historyModal": {
+      "playerTitle": "{{name}} — Score Log",
+      "gameTitle": "Full Round Log",
+      "empty": "No score entries yet.",
+      "editDelta": "Edit points",
+      "totalAfter": "Total: {{total}}"
+    },
+    "summary": {
+      "title": "Game Complete",
+      "winner": "Winner",
+      "winners": "Winners (Tie)",
+      "finalStandings": "Final Standings",
+      "backToHistory": "View History"
+    },
+    "confirmFinish": "Finish this game and save it to Match History?",
+    "confirmDiscard": "Discard the current active game? Unsaved progress will be lost."
+  },
+  "players": {
+    "title": "Players & Groups",
+    "playersTab": "Players",
+    "groupsTab": "Groups",
+    "addPlayerPlaceholder": "Player name...",
+    "addPlayer": "Add Player",
+    "duplicateWarning": "A player with this name already exists.",
+    "emptyPlayers": "No saved players yet. Add your regular game night crew above.",
+    "renamePlayer": "Rename player",
+    "deletePlayerConfirm": "Delete {{name}}? Past match history will be kept.",
+    "createGroup": "New Group",
+    "groupNamePlaceholder": "Group name (e.g. Family)...",
+    "selectMembers": "Select members",
+    "emptyGroups": "No groups yet. Create a group to load players in one tap.",
+    "deleteGroupConfirm": "Delete group \"{{name}}\"?",
+    "editGroup": "Edit Group",
+    "noMembers": "No members"
+  },
+  "history": {
+    "title": "Match History",
+    "empty": "No completed games yet. Finish a game to see it recorded here.",
+    "matchesTab": "Matches",
+    "statsTab": "Win Counts",
+    "playerWins": "Player Wins",
+    "groupWins": "Group Wins",
+    "noGroupStats": "No games played with saved groups yet.",
+    "deleteMatchConfirm": "Delete this match from history?",
+    "winnerLabel": "Winner: {{names}}",
+    "groupLabel": "Group: {{name}}"
+  },
+  "settings": {
+    "title": "Settings",
+    "languageSection": "Language",
+    "languageDescription": "Choose the display language for the app.",
+    "languageAuto": "System Default",
+    "languageEn": "English",
+    "languageFr": "Français",
+    "appearanceSection": "Appearance",
+    "appearanceDescription": "Match your device theme or pick Light / Dark mode.",
+    "themeSystem": "System",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "aboutSection": "About",
+    "versionLabel": "Version",
+    "storageLabel": "Storage",
+    "storageLocalFirst": "Local-first (IndexedDB — Offline Ready)",
+    "futureSection": "Coming Soon",
+    "futureDescription": "Additional preferences such as custom quick presets, data export/import, and optional cloud sync will appear here."
+  }
+}

@@ -1,0 +1,159 @@
+{
+  "app": {
+    "title": "Board Game Scorer",
+    "shortTitle": "GameScorer"
+  },
+  "nav": {
+    "play": "Jouer",
+    "players": "Joueurs",
+    "history": "Historique",
+    "settings": "Paramètres"
+  },
+  "common": {
+    "add": "Ajouter",
+    "cancel": "Annuler",
+    "close": "Fermer",
+    "confirm": "Confirmer",
+    "delete": "Supprimer",
+    "edit": "Modifier",
+    "save": "Enregistrer",
+    "back": "Retour",
+    "next": "Suivant",
+    "done": "Terminer",
+    "clear": "Effacer",
+    "guest": "Invité",
+    "optional": "Optionnel",
+    "pts": "pts",
+    "round": "Manche {{count}}",
+    "rounds": "{{count}} manches",
+    "playersCount": "{{count}} joueurs",
+    "winsCount": "{{count}} victoires",
+    "gamesCount": "{{count}} parties"
+  },
+  "modes": {
+    "generic": {
+      "name": "Scoreur générique",
+      "description": "Compteur de points flexible pour tout jeu de société ou de cartes."
+    }
+  },
+  "setup": {
+    "title": "Nouvelle partie",
+    "gameMode": "Mode de jeu",
+    "sessionTitle": "Nom de la partie",
+    "sessionTitlePlaceholder": "ex. Soirée Catan",
+    "loadGroup": "Charger un groupe",
+    "noGroups": "Aucun groupe enregistré.",
+    "players": "Joueurs",
+    "addGuestPlaceholder": "Ajouter un joueur invité...",
+    "addSavedPlayers": "Joueurs enregistrés",
+    "noSavedPlayers": "Aucun joueur enregistré. Ajoutez un invité ci-dessus ou créez des joueurs dans l'onglet Joueurs.",
+    "selectedPlayers": "Participants ({{count}})",
+    "rules": "Règles de la partie",
+    "winCondition": "Condition de victoire",
+    "highestWins": "Score le plus élevé",
+    "lowestWins": "Score le plus bas",
+    "startingScore": "Score de départ",
+    "targetScore": "Score cible",
+    "targetScorePlaceholder": "Aucun",
+    "startGame": "Lancer la partie",
+    "minPlayersError": "Ajoutez au moins 1 joueur pour commencer.",
+    "activeGameBanner": "Une partie est déjà en cours.",
+    "resumeGame": "Reprendre",
+    "discardGame": "Abandonner"
+  },
+  "game": {
+    "scoreRound": "Saisir une manche",
+    "undo": "Annuler",
+    "roundLog": "Journal",
+    "finishGame": "Terminer",
+    "newGame": "Nouvelle partie",
+    "playAgain": "Rejouer",
+    "keepPlaying": "Continuer",
+    "targetLabel": "Cible : {{score}}",
+    "targetReachedTitle": "Score cible atteint !",
+    "targetReachedReason": "Un joueur a atteint le score cible de {{score}}.",
+    "noEntriesYet": "Aucun point enregistré. Touchez un joueur ou utilisez +/- pour commencer.",
+    "rankBadge": "#{{rank}}",
+    "tiedBadge": "Égalité #{{rank}}",
+    "pendingDelta": "En attente {{delta}}",
+    "numpad": {
+      "title": "Modifier le score",
+      "current": "Actuel",
+      "newTotal": "Nouveau total",
+      "apply": "Appliquer",
+      "presets": "Raccourcis"
+    },
+    "roundFlow": {
+      "title": "Manche {{round}}",
+      "stepOf": "Joueur {{current}} sur {{total}}",
+      "reviewTitle": "Vérifier la manche {{round}}",
+      "commitRound": "Valider la manche",
+      "skipZero": "0 pt"
+    },
+    "historyModal": {
+      "playerTitle": "{{name}} — Historique",
+      "gameTitle": "Journal complet des manches",
+      "empty": "Aucune entrée pour le moment.",
+      "editDelta": "Modifier les points",
+      "totalAfter": "Total : {{total}}"
+    },
+    "summary": {
+      "title": "Partie terminée",
+      "winner": "Vainqueur",
+      "winners": "Vainqueurs (Égalité)",
+      "finalStandings": "Classement final",
+      "backToHistory": "Voir l'historique"
+    },
+    "confirmFinish": "Terminer cette partie et l'enregistrer dans l'historique ?",
+    "confirmDiscard": "Abandonner la partie en cours ? Les points non enregistrés seront perdus."
+  },
+  "players": {
+    "title": "Joueurs & Groupes",
+    "playersTab": "Joueurs",
+    "groupsTab": "Groupes",
+    "addPlayerPlaceholder": "Nom du joueur...",
+    "addPlayer": "Ajouter",
+    "duplicateWarning": "Un joueur portant ce nom existe déjà.",
+    "emptyPlayers": "Aucun joueur enregistré. Ajoutez vos joueurs habituels ci-dessus.",
+    "renamePlayer": "Renommer le joueur",
+    "deletePlayerConfirm": "Supprimer {{name}} ? L'historique des parties passées sera conservé.",
+    "createGroup": "Nouveau groupe",
+    "groupNamePlaceholder": "Nom du groupe (ex. Famille)...",
+    "selectMembers": "Sélectionner les membres",
+    "emptyGroups": "Aucun groupe. Créez un groupe pour charger vos joueurs en un clic.",
+    "deleteGroupConfirm": "Supprimer le groupe « {{name}} » ?",
+    "editGroup": "Modifier le groupe",
+    "noMembers": "Aucun membre"
+  },
+  "history": {
+    "title": "Historique des parties",
+    "empty": "Aucune partie terminée pour le moment.",
+    "matchesTab": "Parties",
+    "statsTab": "Victoires",
+    "playerWins": "Victoires par joueur",
+    "groupWins": "Victoires par groupe",
+    "noGroupStats": "Aucune partie jouée avec un groupe enregistré.",
+    "deleteMatchConfirm": "Supprimer cette partie de l'historique ?",
+    "winnerLabel": "Vainqueur : {{names}}",
+    "groupLabel": "Groupe : {{name}}"
+  },
+  "settings": {
+    "title": "Paramètres",
+    "languageSection": "Langue",
+    "languageDescription": "Choisissez la langue d'affichage de l'application.",
+    "languageAuto": "Langue du système",
+    "languageEn": "English",
+    "languageFr": "Français",
+    "appearanceSection": "Apparence",
+    "appearanceDescription": "Suivez le thème de l'appareil ou choisissez le mode clair / sombre.",
+    "themeSystem": "Système",
+    "themeLight": "Clair",
+    "themeDark": "Sombre",
+    "aboutSection": "À propos",
+    "versionLabel": "Version",
+    "storageLabel": "Stockage",
+    "storageLocalFirst": "Local-first (IndexedDB — Hors ligne)",
+    "futureSection": "Bientôt disponible",
+    "futureDescription": "De futurs réglages (raccourcis personnalisés, import/export JSON, synchronisation cloud) apparaîtront ici."
+  }
+}
