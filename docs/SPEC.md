@@ -1,6 +1,6 @@
 # Board Game Scorer — Product & Technical Specification
 
-> **Status:** Draft v1.0  
+> **Status:** v1.1 (Phase 1 Implemented & Deployed)  
 > **Scope:** Phase 1 (Generic Board Game Scorer, Multi-Language Support, Settings, PWA) & Phase 2 Extensible Game Mode Architecture
 
 ---
@@ -9,7 +9,7 @@
 
 **Board Game Scorer** is a responsive, offline-first Progressive Web App (PWA) designed for both **mobile and desktop** use around the gaming table.
 
-- **Phase 1 (Core / Generic Mode):** A fast, zero-friction generic scoring app for any board or card game. Users can manage minimalist player lists and reusable player groups, score points via inline `+/-` controls, a numeric pad, or a guided round-by-round flow, see live auto-sorted rankings, and track match history.
+- **Phase 1 (Core / Generic Mode):** A fast, zero-friction generic scoring app for any board or card game. Users can manage minimalist player lists and reusable player groups, stage points per player via inline `+/-` controls or a numeric pad and finalize each round together, see live auto-sorted rankings on compact full-name player cards, abandon or finish games, and track match history.
 - **Phase 2 (Specific Game Modes):** An extensible plugin architecture built into the core from Day 1 so game-specific scoring interfaces and rule engines (such as *Flip 7*, *Skyjo*, and *Uno*) can be added cleanly without refactoring core storage, state, or UI shells. Detailed rule specifications for individual Phase 2 games will be defined in a separate follow-up document.
 
 ---
@@ -22,12 +22,13 @@
 | :--- | :--- | :--- |
 | **Framework** | React 19 + TypeScript | Strong typing for plugin contracts, fast ecosystem, maintainable component architecture. |
 | **Build Tool** | Vite | Fast dev server, optimized production bundles, native PWA plugin support. |
-| **Styling** | Tailwind CSS | Utility-first responsive design, straightforward Light/Dark theming, consistent spacing/typography. |
-| **Animations** | Framer Motion (or CSS View Transitions) | Smooth animated layout reordering when live scores change ranks. |
+| **Styling** | Tailwind CSS v4 | Utility-first responsive design, class-based Light/Dark theming, consistent spacing/typography. |
+| **Animations** | Framer Motion | Smooth animated layout reordering when finalized rounds change player ranks. |
 | **Local Storage** | Dexie.js (IndexedDB) | Structured, reactive, offline-first local storage with schema versioning and zero login friction. |
 | **PWA / Offline** | `vite-plugin-pwa` (Workbox) | Installable on iOS, Android, and Desktop; full offline asset caching. |
 | **Internationalization** | `i18next` + `react-i18next` + `i18next-browser-languagedetector` | Industry-standard i18n with namespace support (ideal for Phase 2 game plugins) and instant locale switching. |
-| **Routing** | React Router (or TanStack Router) | Clean client-side navigation across Play, Players & Groups, History, and Settings. |
+| **Routing** | React Router (`BrowserRouter`) | Clean root-level client-side navigation across Play, Players & Groups, History, and Settings. |
+| **Hosting / Deployment** | Vercel (`vercel.json`) | Auto-deploys `main` and PR previews at root `/` with SPA rewrites and PWA `sw.js` cache headers. |
 
 ### 2.2 High-Level Module Structure
 
@@ -171,43 +172,44 @@ Before starting a game, the user configures:
 
 ### 4.3 Active Game Scoreboard & Live Ordering
 
-#### Always-On Live Auto-Sorting
+#### Always-On Live Auto-Sorting & Compact Full-Name Cards
 - Player cards are **always sorted live by current rank** according to `rules.winCondition`:
   - `highest`: descending score (highest at top).
   - `lowest`: ascending score (lowest at top).
-- **Tie Handling:** Standard competition ranking (`1, 1, 3`). Tied players share the same rank badge and remain in stable `seatOrder` relative to each other so cards do not jitter unnecessarily.
-- **Smooth Reordering & Anti-Jump Guard:**
-  - Rank changes animate smoothly using layout transitions.
-  - When a user taps inline `+`/`-` buttons rapidly, pending increments accumulate into a visible transient badge (e.g., `+3`) and commit after a short inactivity window (~800ms) or when tapping away. This prevents a card from jumping out from under the user's finger mid-tap while still keeping live sorting snappy and automatic.
+- **Tie Handling:** Standard competition ranking (`1, 1, 3`). Tied players share the same rank badge and remain in stable `seatOrder` relative to each other.
+- **Compact 2-Row Card Layout (Mobile-Optimized):**
+  - Designed to fit as many players on screen as possible without scrolling while guaranteeing the **full player name is always visible** (never truncated, even on narrow mobile viewports):
+    - **Row 1:** Compact rank pill (`#1`, `Tied #2`), full unwrapped player name (`break-words`), and player history button.
+    - **Row 2:** Large tabular score + staged round delta badge (tappable to open the Numeric Pad) on the left, and compact `-1` / `+1` buttons on the right.
+  - Uses a single-column stack on mobile and a responsive 2-column grid on tablets/desktops.
+- **Smooth Reordering:** Cards stay stable while staging scores during a round, then animate smoothly into their new ranked positions when the round is finalized.
 
-#### Three Complementary Score Input Methods
+#### Staged Per-Player Scoring & Finalize Round Workflow
+Rather than a sequential step-by-step wizard, scoring works directly on the player cards:
 
-1. **Inline Quick `+/-` Buttons (on each player card):**
-   - `-1` and `+1` buttons directly on the card for fast small adjustments.
-   - Rapid taps batch into a single `ScoreEntry` upon debounce commit (keeping the history log clean).
-2. **Tap-to-Open Numeric Pad (modal / mobile bottom sheet):**
-   - Tapping a player's score or card body opens a large, thumb-friendly numeric pad:
-     - Sign toggle (`+` / `-`) so users can add or subtract any integer.
-     - Digits `0–9`, Backspace, Clear.
-     - Quick preset chips (e.g., `+5`, `+10`, `-5`, `-10`) for one-tap common deltas.
-     - Live preview of `Current Score ± Delta = New Score`.
-     - Confirm button commits a `ScoreEntry` and closes the sheet.
-3. **Optional "Score Round" Flow:**
-   - Accessible via a prominent **"Score Round"** button on the scoreboard.
-   - Steps sequentially through all players (in `seatOrder`) to enter each player's points for Round `N` (using the numpad or quick presets), with a final review/confirm step that commits all entries for Round `N` together.
-   - *Design Note:* This same "Score Round" workflow serves as the primary host for Phase 2 round-based game calculators (e.g., Flip 7, Skyjo, Uno).
+1. **Adjust Scores for the Current Round (Staged):**
+   - **Inline Quick `+/-` Buttons:** `-1` and `+1` buttons on each card adjust that player's staged delta for the current round.
+   - **Tap-to-Open Numeric Pad (modal / mobile bottom sheet):** Tapping a player's name or score opens a thumb-friendly numeric pad pre-filled with their current staged round delta:
+     - Sign toggle (`+` / `-`), digits `0–9`, Backspace, Clear (allowing reset back to `0`).
+     - Quick preset chips (`+1`, `+5`, `+10`, `-1`, `-5`, `-10`).
+     - Live preview of `Current Score ± Delta = New Total` and full desktop keyboard support (`0–9`, `+`, `-`, `Backspace`, `Enter`, `Esc`).
+   - A quick **Reset** button appears in the action bar whenever staged changes exist so the current round's inputs can be cleared in one tap.
+2. **Finalize Round (`Finalize Round N`):**
+   - The **Finalize Round N** button is **always enabled**:
+     - **With score changes:** Immediately commits all changed players' entries together under Round `N` (no popup), persists to IndexedDB, clears staged deltas, and animates the cards into their updated live ranks.
+     - **With zero score changes:** Displays an in-app **Zero-Change Round Warning** modal (*"No score changes in Round N"*) offering **Cancel** or **Finalize with 0 pts**. Confirming logs a `0`-point round for Round `N`, advances the round counter to `N+1`, and remains undoable in one tap.
 
 #### Score History, Editing & Undo
-- **Quick Undo:** Top-bar Undo button reverses the most recent committed entry (or last batch from a Score Round).
+- **Quick Undo:** Top-bar Undo button reverses the entire most recently finalized round batch (all entries sharing the same commit timestamp) in one tap.
 - **Per-Player & Full Game History:**
   - Tapping a player's history icon opens their chronological score log (`Round #`, `Delta`, `Running Total`).
   - A game-level **Round Log** view displays all rounds across players.
   - Users can **edit** or **delete** any past entry, automatically recalculating totals and re-sorting ranks.
 
-#### Target Score & Game Completion
-- If `targetScore` is configured and one or more players reach or cross it (`>= targetScore` for `highest`, or `>= targetScore` when target is an end-trigger — see Phase 2 hooks), a non-blocking banner highlights the trigger with **Finish Game** and **Keep Playing** actions.
-- Users can also finish a game manually at any time via **Finish Game**.
-- **Game Summary Screen:** Displays the final ranked podium, total rounds played, and actions to **Play Again** (reuses same players, group, and rules) or return to **Home / History**.
+#### Target Score, Finish & Abandon Game
+- **Target Score Banner:** If `targetScore` is configured and one or more players reach or cross it (`>= targetScore` when counting up, or `<= targetScore` when counting down), a non-blocking banner highlights the trigger with **Finish** and **Keep Playing** actions.
+- **Finish Game:** Saves the completed session (with final `winnerIds`) to Match History and displays the **Game Summary Screen** (final ranked podium, **Play Again** with same players/group/rules, **New Game**, and **View History**).
+- **Abandon Game:** Dedicated **Abandon** button in the active game header prompts for confirmation and deletes the active session without saving it to Match History, returning directly to New Game Setup.
 
 ### 4.4 Auto-Save & Match History
 
@@ -365,25 +367,26 @@ Concrete rule sets, card calculators, and variant options for specific board/car
 
 ---
 
-## 8. PWA & Offline Requirements
+## 8. PWA, Offline & Deployment Requirements
 
 - **Web App Manifest:** App name, short name, standalone display mode, theme colors (light/dark), and responsive app icons.
 - **Service Worker (`vite-plugin-pwa`):**
   - Precaches all JS, CSS, HTML, fonts, and locale bundles so the app launches and operates 100% offline.
-  - Safe update strategy (notify user when a new version is available without interrupting an active game).
+  - Safe update strategy (`autoUpdate`) with `Cache-Control: public, max-age=0, must-revalidate` on `/sw.js`.
 - **Zero Network Dependency:** All Phase 1 functionality (players, groups, scoring, history, settings, EN/FR switching) works completely offline.
+- **Deployment (Vercel):** Hosted via Vercel using `vercel.json` (Vite framework preset, `npm run build` → `dist`, SPA catch-all rewrite to `/index.html`, automatic `main` deploys and PR preview URLs).
 
 ---
 
 ## 9. Phased Delivery Roadmap
 
-### Phase 1 — Core Generic Scorer
-1. **Project Foundation:** Vite + React + TypeScript + Tailwind CSS + PWA setup, Dexie.js database & repository layer, Theme provider, `i18next` (`en` & `fr`) setup.
+### Phase 1 — Core Generic Scorer (Completed)
+1. **Project Foundation:** Vite + React + TypeScript + Tailwind CSS v4 + PWA setup, Dexie.js database & repository layer, Theme provider, `i18next` (`en` & `fr`) setup, and Vercel deployment config.
 2. **Players & Groups:** Minimalist player CRUD, reusable player group CRUD, one-tap loading with per-game guest overrides.
-3. **Generic Game Mode & Active Scoreboard:** New game setup, `GameModePlugin` interface + `GenericGameMode`, live auto-sorted player cards with animated transitions and anti-jump debounce, inline `+/-`, numeric pad sheet/modal, optional "Score Round" flow, undo & editable score history, target score detection, and game summary screen.
+3. **Generic Game Mode & Active Scoreboard:** New game setup, `GameModePlugin` interface + `GenericGameMode`, compact 2-row full-name player cards with animated live rank sorting, staged inline `+/-` & numeric pad scoring, always-enabled **Finalize Round** (with zero-change round warning modal), **Abandon** without saving, Undo & editable score history, target score detection, and game summary screen.
 4. **Match History & Settings:** Auto-save/resume active game, completed match archive with player/group win counts, modular Settings page (Language + Theme).
-5. **Polish & Verification:** Mobile + desktop responsiveness, keyboard support on desktop, offline PWA testing, complete English & French translation coverage.
+5. **Polish & Verification:** Mobile + desktop responsiveness, form/button alignment, keyboard support on desktop, offline PWA build, and English & French translation coverage.
 
-### Phase 2 — Specific Board Game Modes
+### Phase 2 — Specific Board Game Modes (Next)
 1. Author dedicated Phase 2 Game Rules & UI specification (Flip 7, Skyjo, Uno).
 2. Implement each game as an isolated `GameModePlugin` with its own EN/FR translations, custom `RoundEntryComponent`, and unit-tested `computeRoundEntries` / `checkEndGame` rules.
