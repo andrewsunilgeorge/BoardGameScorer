@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import {
+  AlertTriangle,
   CheckCircle2,
   Flag,
   History,
@@ -40,6 +41,7 @@ export function ActiveScoreboard({
     open: false,
   });
   const [dismissedTargetBanner, setDismissedTargetBanner] = useState(false);
+  const [zeroRoundWarningOpen, setZeroRoundWarningOpen] = useState(false);
 
   // Staged deltas for the current round before clicking "Finalize Round"
   const [pendingDeltas, setPendingDeltas] = useState<Record<string, number>>({});
@@ -91,7 +93,12 @@ export function ActiveScoreboard({
     });
   };
 
-  const handleFinalizeRound = async () => {
+  const handleFinalizeRoundClick = async () => {
+    if (!hasPendingChanges) {
+      setZeroRoundWarningOpen(true);
+      return;
+    }
+
     const entries = session.players
       .map((p) => ({
         roundNumber: nextRoundNumber,
@@ -100,8 +107,17 @@ export function ActiveScoreboard({
       }))
       .filter((e) => e.delta !== 0);
 
-    if (entries.length === 0) return;
+    await commitEntries(entries);
+    setPendingDeltas({});
+  };
 
+  const handleConfirmZeroRound = async () => {
+    const entries = session.players.map((p) => ({
+      roundNumber: nextRoundNumber,
+      playerId: p.playerId,
+      delta: 0,
+    }));
+    setZeroRoundWarningOpen(false);
     await commitEntries(entries);
     setPendingDeltas({});
   };
@@ -152,64 +168,62 @@ export function ActiveScoreboard({
     : null;
 
   return (
-    <div className="space-y-5">
-      {/* Header */}
-      <header className="space-y-3">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0 flex-1">
-            <h1 className="text-2xl font-bold tracking-tight break-words">
-              {session.title || t(plugin.nameKey)}
-            </h1>
-            <div className="flex flex-wrap items-center gap-2 mt-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
-              <span className="px-2 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-800">
-                {session.rules.winCondition === 'highest'
-                  ? t('setup.highestWins')
-                  : t('setup.lowestWins')}
+    <div className="space-y-3.5">
+      {/* Compact Header */}
+      <header className="flex flex-wrap items-start justify-between gap-2">
+        <div className="min-w-0 flex-1">
+          <h1 className="text-xl font-bold tracking-tight break-words leading-tight">
+            {session.title || t(plugin.nameKey)}
+          </h1>
+          <div className="flex flex-wrap items-center gap-1.5 mt-1 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+            <span className="px-2 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-800">
+              {session.rules.winCondition === 'highest'
+                ? t('setup.highestWins')
+                : t('setup.lowestWins')}
+            </span>
+            {session.rules.targetScore !== null && (
+              <span className="px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400">
+                {t('game.targetLabel', { score: session.rules.targetScore })}
               </span>
-              {session.rules.targetScore !== null && (
-                <span className="px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400">
-                  {t('game.targetLabel', { score: session.rules.targetScore })}
-                </span>
-              )}
-              {session.groupNameSnapshot && (
-                <span className="px-2 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-800">
-                  {session.groupNameSnapshot}
-                </span>
-              )}
-            </div>
+            )}
+            {session.groupNameSnapshot && (
+              <span className="px-2 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-800">
+                {session.groupNameSnapshot}
+              </span>
+            )}
           </div>
+        </div>
 
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => void handleAbandon()}
-              className="min-h-10 px-3 rounded-xl border border-rose-200 dark:border-rose-900/70 bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 text-sm font-semibold flex items-center gap-1.5 transition-colors"
-            >
-              <XCircle className="h-4 w-4 shrink-0" />
-              <span>{t('game.abandonGame')}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => void handleFinish()}
-              className="min-h-10 px-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-200 text-white dark:text-slate-900 text-sm font-semibold flex items-center gap-1.5 transition-colors"
-            >
-              <Flag className="h-4 w-4 shrink-0" />
-              <span>{t('game.finishGame')}</span>
-            </button>
-          </div>
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => void handleAbandon()}
+            className="min-h-9 px-2.5 rounded-xl border border-rose-200 dark:border-rose-900/70 bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 text-xs font-semibold flex items-center gap-1 transition-colors"
+          >
+            <XCircle className="h-3.5 w-3.5 shrink-0" />
+            <span>{t('game.abandonGame')}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => void handleFinish()}
+            className="min-h-9 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-200 text-white dark:text-slate-900 text-xs font-semibold flex items-center gap-1 transition-colors"
+          >
+            <Flag className="h-3.5 w-3.5 shrink-0" />
+            <span>{t('game.finishGame')}</span>
+          </button>
         </div>
       </header>
 
       {/* Target Score Reached Banner */}
       {showTargetBanner && (
-        <div className="rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-700/70 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-start gap-3">
-            <Trophy className="h-5 w-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+        <div className="rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-700/70 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div className="flex items-start gap-2.5">
+            <Trophy className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
             <div>
-              <p className="font-bold text-amber-900 dark:text-amber-200">
+              <p className="font-bold text-sm text-amber-900 dark:text-amber-200">
                 {t('game.targetReachedTitle')}
               </p>
-              <p className="text-sm text-amber-800/90 dark:text-amber-300/80">
+              <p className="text-xs text-amber-800/90 dark:text-amber-300/80">
                 {t('game.targetReachedReason', { score: session.rules.targetScore })}
               </p>
             </div>
@@ -218,14 +232,14 @@ export function ActiveScoreboard({
             <button
               type="button"
               onClick={() => setDismissedTargetBanner(true)}
-              className="min-h-10 px-3 rounded-xl bg-white/80 dark:bg-slate-900 text-sm font-semibold"
+              className="min-h-9 px-3 rounded-lg bg-white/80 dark:bg-slate-900 text-xs font-semibold"
             >
               {t('game.keepPlaying')}
             </button>
             <button
               type="button"
               onClick={() => void handleFinish()}
-              className="min-h-10 px-3.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold"
+              className="min-h-9 px-3 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold"
             >
               {t('game.finishGame')}
             </button>
@@ -233,15 +247,14 @@ export function ActiveScoreboard({
         </div>
       )}
 
-      {/* Action Bar: Finalize Round + Reset + Undo + Round Log */}
+      {/* Action Bar: Always-enabled Finalize Round + Reset + Undo + Round Log */}
       <div className="flex items-center gap-2">
         <button
           type="button"
-          onClick={() => void handleFinalizeRound()}
-          disabled={!hasPendingChanges}
-          className="flex-1 min-h-12 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-45 disabled:hover:bg-indigo-600 text-white font-semibold flex items-center justify-center gap-2 shadow-xs transition-colors"
+          onClick={() => void handleFinalizeRoundClick()}
+          className="flex-1 min-h-11 px-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold flex items-center justify-center gap-2 shadow-xs transition-colors"
         >
-          <CheckCircle2 className="h-5 w-5 shrink-0" />
+          <CheckCircle2 className="h-4 w-4 shrink-0" />
           <span>{t('game.finalizeRound', { round: nextRoundNumber })}</span>
         </button>
         {hasPendingChanges && (
@@ -250,9 +263,9 @@ export function ActiveScoreboard({
             onClick={() => setPendingDeltas({})}
             aria-label={t('game.clearRound')}
             title={t('game.clearRound')}
-            className="min-h-12 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 font-medium flex items-center justify-center"
+            className="min-h-11 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 font-medium flex items-center justify-center"
           >
-            <RotateCcw className="h-5 w-5" />
+            <RotateCcw className="h-4 w-4" />
           </button>
         )}
         <button
@@ -261,9 +274,9 @@ export function ActiveScoreboard({
           disabled={session.entries.length === 0}
           aria-label={t('game.undo')}
           title={t('game.undo')}
-          className="min-h-12 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 disabled:opacity-40 font-medium flex items-center gap-1.5"
+          className="min-h-11 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 disabled:opacity-40 text-sm font-medium flex items-center gap-1.5"
         >
-          <Undo2 className="h-5 w-5" />
+          <Undo2 className="h-4 w-4" />
           <span className="hidden sm:inline">{t('game.undo')}</span>
         </button>
         <button
@@ -271,15 +284,15 @@ export function ActiveScoreboard({
           onClick={() => setHistoryTarget({ open: true })}
           aria-label={t('game.roundLog')}
           title={t('game.roundLog')}
-          className="min-h-12 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 font-medium flex items-center gap-1.5"
+          className="min-h-11 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm font-medium flex items-center gap-1.5"
         >
-          <ScrollText className="h-5 w-5" />
+          <ScrollText className="h-4 w-4" />
           <span className="hidden sm:inline">{t('game.roundLog')}</span>
         </button>
       </div>
 
-      {/* Live Auto-Sorted Player Cards (2-row layout so full names are always readable on mobile) */}
-      <div className="space-y-3">
+      {/* Compact Live Auto-Sorted Player Cards (fits more players without scrolling) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
         {ranked.map(({ player, score, rank, isTied, lastDelta }) => {
           const pending = pendingDeltas[player.playerId] ?? 0;
           const displayScore = score + pending;
@@ -290,7 +303,7 @@ export function ActiveScoreboard({
               key={player.playerId}
               layout
               transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-              className={`rounded-2xl bg-white dark:bg-slate-900 border p-4 shadow-xs transition-colors space-y-3 ${
+              className={`rounded-xl bg-white dark:bg-slate-900 border px-3 py-2 shadow-xs transition-colors space-y-1 ${
                 pending !== 0
                   ? 'border-indigo-400 dark:border-indigo-500/80 ring-1 ring-indigo-400/30'
                   : isLeader
@@ -298,15 +311,15 @@ export function ActiveScoreboard({
                     : 'border-slate-200 dark:border-slate-800'
               }`}
             >
-              {/* Row 1: Rank badge + Full Player Name (no truncation) + History */}
+              {/* Row 1: Compact Rank + Full Player Name (no truncation) + History */}
               <div className="flex items-start justify-between gap-2">
                 <button
                   type="button"
                   onClick={() => setNumpadPlayerId(player.playerId)}
-                  className="flex-1 min-w-0 text-left flex items-start gap-2.5 rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                  className="flex-1 min-w-0 text-left flex items-start gap-2 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
                 >
                   <span
-                    className={`h-8 min-w-8 px-2 rounded-xl text-xs font-extrabold flex items-center justify-center shrink-0 tabular-nums mt-0.5 ${
+                    className={`h-6 min-w-6 px-1.5 rounded-lg text-[11px] font-extrabold flex items-center justify-center shrink-0 tabular-nums mt-0.5 ${
                       isLeader
                         ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300'
                         : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
@@ -317,7 +330,7 @@ export function ActiveScoreboard({
                       : t('game.rankBadge', { rank })}
                   </span>
 
-                  <span className="font-bold text-lg leading-snug break-words">
+                  <span className="font-semibold text-[15px] leading-snug break-words">
                     {player.nameSnapshot}
                   </span>
                 </button>
@@ -326,25 +339,25 @@ export function ActiveScoreboard({
                   type="button"
                   onClick={() => setHistoryTarget({ open: true, playerId: player.playerId })}
                   aria-label={t('game.historyModal.playerTitle', { name: player.nameSnapshot })}
-                  className="h-9 w-9 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 dark:hover:text-slate-200 dark:hover:bg-slate-800 flex items-center justify-center shrink-0"
+                  className="h-7 w-7 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 dark:hover:text-slate-200 dark:hover:bg-slate-800 flex items-center justify-center shrink-0"
                 >
-                  <History className="h-4 w-4" />
+                  <History className="h-3.5 w-3.5" />
                 </button>
               </div>
 
-              {/* Row 2: Score + Round Delta Pill (tap for Numpad) & Inline +/- controls */}
-              <div className="flex items-center justify-between gap-3 pt-1 border-t border-slate-100 dark:border-slate-800/80">
+              {/* Row 2: Compact Score + Round Delta Pill (tap for Numpad) & Inline +/- controls */}
+              <div className="flex items-center justify-between gap-2">
                 <button
                   type="button"
                   onClick={() => setNumpadPlayerId(player.playerId)}
-                  className="flex items-baseline gap-2.5 px-2 py-1 -ml-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                  className="flex items-baseline gap-2 px-1.5 py-0.5 -ml-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                 >
-                  <span className="text-3xl font-extrabold tabular-nums tracking-tight">
+                  <span className="text-2xl font-extrabold tabular-nums tracking-tight leading-none">
                     {displayScore}
                   </span>
                   {pending !== 0 ? (
                     <span
-                      className={`text-sm font-bold px-2 py-0.5 rounded-lg tabular-nums ${
+                      className={`text-xs font-bold px-1.5 py-0.5 rounded-md tabular-nums ${
                         pending > 0
                           ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
                           : 'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300'
@@ -360,22 +373,22 @@ export function ActiveScoreboard({
                 </button>
 
                 {plugin.allowInlineQuickAdjust && (
-                  <div className="flex items-center gap-2 shrink-0">
+                  <div className="flex items-center gap-1.5 shrink-0">
                     <button
                       type="button"
                       onClick={() => adjustPendingDelta(player.playerId, -1)}
                       aria-label={`-1 ${player.nameSnapshot}`}
-                      className="h-11 w-12 rounded-xl bg-rose-50 hover:bg-rose-100 active:scale-95 dark:bg-rose-950/40 dark:hover:bg-rose-900/60 text-rose-600 dark:text-rose-400 flex items-center justify-center transition-transform"
+                      className="h-9 w-10 rounded-lg bg-rose-50 hover:bg-rose-100 active:scale-95 dark:bg-rose-950/40 dark:hover:bg-rose-900/60 text-rose-600 dark:text-rose-400 flex items-center justify-center transition-transform"
                     >
-                      <Minus className="h-5 w-5" />
+                      <Minus className="h-4 w-4" />
                     </button>
                     <button
                       type="button"
                       onClick={() => adjustPendingDelta(player.playerId, 1)}
                       aria-label={`+1 ${player.nameSnapshot}`}
-                      className="h-11 w-12 rounded-xl bg-emerald-50 hover:bg-emerald-100 active:scale-95 dark:bg-emerald-950/40 dark:hover:bg-emerald-900/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center transition-transform"
+                      className="h-9 w-10 rounded-lg bg-emerald-50 hover:bg-emerald-100 active:scale-95 dark:bg-emerald-950/40 dark:hover:bg-emerald-900/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center transition-transform"
                     >
-                      <Plus className="h-5 w-5" />
+                      <Plus className="h-4 w-4" />
                     </button>
                   </div>
                 )}
@@ -386,9 +399,53 @@ export function ActiveScoreboard({
       </div>
 
       {session.entries.length === 0 && !hasPendingChanges && (
-        <p className="text-center text-sm text-slate-500 dark:text-slate-400 pt-2">
+        <p className="text-center text-xs text-slate-500 dark:text-slate-400 pt-1">
           {t('game.noEntriesYet')}
         </p>
+      )}
+
+      {/* Zero-Change Round Warning Modal */}
+      {zeroRoundWarningOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4"
+          onClick={() => setZeroRoundWarningOpen(false)}
+        >
+          <div
+            className="w-full max-w-sm rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-2xl space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start gap-3">
+              <div className="h-10 w-10 rounded-xl bg-amber-100 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                <AlertTriangle className="h-5 w-5" />
+              </div>
+              <div className="space-y-1">
+                <h2 className="font-bold text-base">
+                  {t('game.zeroRoundWarningTitle', { round: nextRoundNumber })}
+                </h2>
+                <p className="text-sm text-slate-600 dark:text-slate-300">
+                  {t('game.zeroRoundWarningBody', { round: nextRoundNumber })}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setZeroRoundWarningOpen(false)}
+                className="min-h-10 px-4 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-sm font-semibold"
+              >
+                {t('common.cancel')}
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleConfirmZeroRound()}
+                className="min-h-10 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold"
+              >
+                {t('game.recordZeroRound')}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
 
       {/* Numpad Modal (stages pending delta for current round) */}

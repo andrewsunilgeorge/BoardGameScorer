@@ -108,7 +108,10 @@
       "backToHistory": "View History"
     },
     "confirmFinish": "Finish this game and save it to Match History?",
-    "confirmDiscard": "Discard the current active game? Unsaved progress will be lost."
+    "confirmDiscard": "Discard the current active game? Unsaved progress will be lost.",
+    "zeroRoundWarningTitle": "No score changes in Round {{round}}",
+    "zeroRoundWarningBody": "No points were added or subtracted this round. Do you still want to finalize Round {{round}} with 0 points for all players?",
+    "recordZeroRound": "Finalize with 0 pts"
   },
   "players": {
     "title": "Players & Groups",

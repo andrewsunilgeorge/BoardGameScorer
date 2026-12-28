@@ -108,7 +108,10 @@
       "backToHistory": "Voir l'historique"
     },
     "confirmFinish": "Terminer cette partie et l'enregistrer dans l'historique ?",
-    "confirmDiscard": "Abandonner la partie en cours ? Les points non enregistrés seront perdus."
+    "confirmDiscard": "Abandonner la partie en cours ? Les points non enregistrés seront perdus.",
+    "zeroRoundWarningTitle": "Aucun changement de score — Manche {{round}}",
+    "zeroRoundWarningBody": "Aucun point n'a été ajouté ou retiré pour cette manche. Voulez-vous quand même valider la manche {{round}} avec 0 point ?",
+    "recordZeroRound": "Valider à 0 pt"
   },
   "players": {
     "title": "Joueurs & Groupes",
