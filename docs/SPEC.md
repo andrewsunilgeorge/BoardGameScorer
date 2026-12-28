@@ -1,0 +1,389 @@
+# Board Game Scorer — Product & Technical Specification
+
+> **Status:** Draft v1.0  
+> **Scope:** Phase 1 (Generic Board Game Scorer, Multi-Language Support, Settings, PWA) & Phase 2 Extensible Game Mode Architecture
+
+---
+
+## 1. Overview & Vision
+
+**Board Game Scorer** is a responsive, offline-first Progressive Web App (PWA) designed for both **mobile and desktop** use around the gaming table.
+
+- **Phase 1 (Core / Generic Mode):** A fast, zero-friction generic scoring app for any board or card game. Users can manage minimalist player lists and reusable player groups, score points via inline `+/-` controls, a numeric pad, or a guided round-by-round flow, see live auto-sorted rankings, and track match history.
+- **Phase 2 (Specific Game Modes):** An extensible plugin architecture built into the core from Day 1 so game-specific scoring interfaces and rule engines (such as *Flip 7*, *Skyjo*, and *Uno*) can be added cleanly without refactoring core storage, state, or UI shells. Detailed rule specifications for individual Phase 2 games will be defined in a separate follow-up document.
+
+---
+
+## 2. Platform, Tech Stack & Architecture
+
+### 2.1 Technology Choices
+
+| Layer | Technology | Rationale |
+| :--- | :--- | :--- |
+| **Framework** | React 19 + TypeScript | Strong typing for plugin contracts, fast ecosystem, maintainable component architecture. |
+| **Build Tool** | Vite | Fast dev server, optimized production bundles, native PWA plugin support. |
+| **Styling** | Tailwind CSS | Utility-first responsive design, straightforward Light/Dark theming, consistent spacing/typography. |
+| **Animations** | Framer Motion (or CSS View Transitions) | Smooth animated layout reordering when live scores change ranks. |
+| **Local Storage** | Dexie.js (IndexedDB) | Structured, reactive, offline-first local storage with schema versioning and zero login friction. |
+| **PWA / Offline** | `vite-plugin-pwa` (Workbox) | Installable on iOS, Android, and Desktop; full offline asset caching. |
+| **Internationalization** | `i18next` + `react-i18next` + `i18next-browser-languagedetector` | Industry-standard i18n with namespace support (ideal for Phase 2 game plugins) and instant locale switching. |
+| **Routing** | React Router (or TanStack Router) | Clean client-side navigation across Play, Players & Groups, History, and Settings. |
+
+### 2.2 High-Level Module Structure
+
+```text
+src/
+├── app/                    # App shell, router, providers (Theme, i18n, Storage)
+├── domain/                 # Pure TypeScript types, ranking & scoring engine
+│   ├── models.ts           # Player, PlayerGroup, GameSession, ScoreEntry, AppSettings
+│   ├── ranking.ts          # Live rank calculation & tie handling
+│   └── plugins/            # Phase 2 GameModePlugin contracts & registry
+│       ├── types.ts
+│       ├── registry.ts
+│       └── generic/        # Built-in default Generic mode plugin
+├── storage/                # Local-first repository abstraction (cloud-sync ready)
+│   ├── interfaces.ts       # Repository contracts
+│   └── dexie/              # IndexedDB implementation via Dexie.js
+├── i18n/                   # i18next config & locale bundles
+│   ├── index.ts
+│   └── locales/
+│       ├── en/             # English translations (common, settings, generic, ...)
+│       └── fr/             # French translations (common, settings, generic, ...)
+├── features/
+│   ├── game/               # New game setup, active scoreboard, numpad, Score Round flow
+│   ├── players/            # Players & Groups management
+│   ├── history/            # Match History & simple win counts
+│   └── settings/           # Modular Settings page (Language, Theme, extensible sections)
+└── components/             # Shared UI primitives (buttons, modals, sheets, cards)
+```
+
+---
+
+## 3. Data Model & Storage Layer
+
+### 3.1 Local-First, Cloud-Sync-Ready Design
+
+All data is persisted locally in IndexedDB so the app works immediately offline with no account required. To prepare for optional cloud sync in the future:
+
+1. **UUID Primary Keys:** All entities use client-generated UUID v4 identifiers (`crypto.randomUUID()`).
+2. **Timestamps:** Entities track `createdAt` and `updatedAt` (ISO-8601 UTC strings).
+3. **Repository Abstraction:** UI and domain logic interact exclusively with async repository interfaces (`PlayerRepository`, `GroupRepository`, `GameSessionRepository`, `SettingsRepository`), never directly with IndexedDB calls.
+
+### 3.2 Core Entities
+
+```ts
+export type WinCondition = 'highest' | 'lowest';
+export type GameStatus = 'active' | 'completed';
+export type ThemePreference = 'system' | 'light' | 'dark';
+export type SupportedLocale = 'en' | 'fr';
+
+export interface Player {
+  id: string;
+  name: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PlayerGroup {
+  id: string;
+  name: string;
+  playerIds: string[];        // Ordered list of saved Player IDs
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface GamePlayer {
+  playerId: string;           // References Player.id (or ephemeral UUID for a one-off guest)
+  nameSnapshot: string;       // Preserved so Match History remains intact if a player is renamed/deleted
+  isGuest: boolean;
+  seatOrder: number;          // Original order (used in "Score Round" flow & tie-breaking fallback)
+}
+
+export interface ScoreEntry {
+  id: string;
+  roundNumber: number;        // 1-indexed round number (increments per round or ad-hoc entry)
+  playerId: string;
+  delta: number;              // Positive or negative point change
+  note?: string;              // Optional short label
+  metadata?: Record<string, unknown>; // Phase 2: structured breakdown (e.g., cards, bonuses, penalties)
+  createdAt: string;
+}
+
+export interface GameRules {
+  winCondition: WinCondition; // 'highest' (default) | 'lowest'
+  startingScore: number;      // Default: 0
+  targetScore: number | null; // Optional threshold that triggers end-of-game prompt
+}
+
+export interface GameSession {
+  id: string;
+  gameModeId: string;         // Default: 'generic'; Phase 2: 'flip7', 'skyjo', 'uno', etc.
+  title?: string;             // Optional session label (defaults to game mode name)
+  groupId?: string | null;    // Optional reference if started from a saved PlayerGroup
+  groupNameSnapshot?: string; // Preserved for group win stats in Match History
+  status: GameStatus;
+  rules: GameRules;
+  modeConfig: Record<string, unknown>; // Phase 2: game-specific rule options
+  players: GamePlayer[];
+  entries: ScoreEntry[];      // Source of truth for scores; totals are derived from startingScore + sum(delta)
+  winnerIds: string[];        // Populated on completion (supports ties)
+  startedAt: string;
+  completedAt?: string | null;
+  updatedAt: string;
+}
+
+export interface AppSettings {
+  id: 'default';
+  locale: SupportedLocale | 'auto'; // 'auto' detects browser language with fallback to 'en'
+  theme: ThemePreference;           // Default: 'system'
+  updatedAt: string;
+}
+```
+
+> **Single Source of Truth for Scores:** A player's current total is always computed as `rules.startingScore + sum(entries where entry.playerId === id)`. Editing or deleting a past `ScoreEntry` immediately and deterministically updates totals and rankings.
+
+---
+
+## 4. Phase 1: Generic Board Game Scorer
+
+### 4.1 Players & Groups (Minimalist)
+
+- **Players:**
+  - Minimalist model: **Name only** (trimmed, non-empty, case-insensitive duplicate warning).
+  - CRUD operations: create, rename, and delete players.
+  - Deleting a saved player does **not** erase past match history (historical sessions rely on `nameSnapshot`).
+- **Groups:**
+  - A named, reusable list of saved players (e.g., *"Family"*, *"Friday Night"*).
+  - CRUD operations: create group, rename group, add/remove players in group, delete group.
+  - **One-Tap Load:** Selecting a group during New Game setup populates all its players automatically.
+  - **Session-Only Tweaks:** Users can toggle individual group members off or add a quick one-off guest player for that specific game without modifying the saved group.
+
+### 4.2 New Game Setup
+
+Before starting a game, the user configures:
+1. **Game Mode:** Defaults to **Generic** (Phase 2 modes will appear in this selector).
+2. **Players:** Pick a saved **Group** (one tap) and/or select individual **Players** or quick-add a **Guest** player by name. Minimum 1 player (typically 2+).
+3. **Game Rules:**
+   - **Win Condition:** Highest score wins (default) or Lowest score wins.
+   - **Starting Score:** Default `0` (supports positive or negative starting values).
+   - **Target Score:** Optional numeric threshold (empty = no target / play until manually ended).
+4. **Active Game Guard:** Because the app maintains **one active game at a time**, starting a new game while one is in progress prompts the user to either **Resume**, **Finish & Save**, or **Discard** the current game.
+
+### 4.3 Active Game Scoreboard & Live Ordering
+
+#### Always-On Live Auto-Sorting
+- Player cards are **always sorted live by current rank** according to `rules.winCondition`:
+  - `highest`: descending score (highest at top).
+  - `lowest`: ascending score (lowest at top).
+- **Tie Handling:** Standard competition ranking (`1, 1, 3`). Tied players share the same rank badge and remain in stable `seatOrder` relative to each other so cards do not jitter unnecessarily.
+- **Smooth Reordering & Anti-Jump Guard:**
+  - Rank changes animate smoothly using layout transitions.
+  - When a user taps inline `+`/`-` buttons rapidly, pending increments accumulate into a visible transient badge (e.g., `+3`) and commit after a short inactivity window (~800ms) or when tapping away. This prevents a card from jumping out from under the user's finger mid-tap while still keeping live sorting snappy and automatic.
+
+#### Three Complementary Score Input Methods
+
+1. **Inline Quick `+/-` Buttons (on each player card):**
+   - `-1` and `+1` buttons directly on the card for fast small adjustments.
+   - Rapid taps batch into a single `ScoreEntry` upon debounce commit (keeping the history log clean).
+2. **Tap-to-Open Numeric Pad (modal / mobile bottom sheet):**
+   - Tapping a player's score or card body opens a large, thumb-friendly numeric pad:
+     - Sign toggle (`+` / `-`) so users can add or subtract any integer.
+     - Digits `0–9`, Backspace, Clear.
+     - Quick preset chips (e.g., `+5`, `+10`, `-5`, `-10`) for one-tap common deltas.
+     - Live preview of `Current Score ± Delta = New Score`.
+     - Confirm button commits a `ScoreEntry` and closes the sheet.
+3. **Optional "Score Round" Flow:**
+   - Accessible via a prominent **"Score Round"** button on the scoreboard.
+   - Steps sequentially through all players (in `seatOrder`) to enter each player's points for Round `N` (using the numpad or quick presets), with a final review/confirm step that commits all entries for Round `N` together.
+   - *Design Note:* This same "Score Round" workflow serves as the primary host for Phase 2 round-based game calculators (e.g., Flip 7, Skyjo, Uno).
+
+#### Score History, Editing & Undo
+- **Quick Undo:** Top-bar Undo button reverses the most recent committed entry (or last batch from a Score Round).
+- **Per-Player & Full Game History:**
+  - Tapping a player's history icon opens their chronological score log (`Round #`, `Delta`, `Running Total`).
+  - A game-level **Round Log** view displays all rounds across players.
+  - Users can **edit** or **delete** any past entry, automatically recalculating totals and re-sorting ranks.
+
+#### Target Score & Game Completion
+- If `targetScore` is configured and one or more players reach or cross it (`>= targetScore` for `highest`, or `>= targetScore` when target is an end-trigger — see Phase 2 hooks), a non-blocking banner highlights the trigger with **Finish Game** and **Keep Playing** actions.
+- Users can also finish a game manually at any time via **Finish Game**.
+- **Game Summary Screen:** Displays the final ranked podium, total rounds played, and actions to **Play Again** (reuses same players, group, and rules) or return to **Home / History**.
+
+### 4.4 Auto-Save & Match History
+
+- **Continuous Auto-Save:** Every score commit, edit, undo, or rule change writes immediately to IndexedDB. Refreshing or closing the browser/PWA resumes the exact active session automatically.
+- **Match History:**
+  - Lists all completed `GameSession` records (most recent first) showing date, game mode, group/players, and winner(s).
+  - Tapping a past match opens its read-only final standings and round log.
+  - **Simple Win Counts:** Displays total wins and games played per **Player** and per **Group** (accessible from History and/or the Players & Groups views).
+
+---
+
+## 5. Multi-Language Support (i18n) & Settings Page
+
+### 5.1 Multi-Language Support
+
+- **Initial Languages:** **English (`en`)** and **French (`fr`)**.
+- **Detection & Persistence:**
+  - On first launch (`locale: 'auto'`), detect the browser's preferred language (`navigator.languages`). If French (`fr*`), select French; otherwise default to English (`en`).
+  - Users can override the language at any time in **Settings**; the choice is persisted in `AppSettings` and applied immediately without a page reload.
+- **Formatting & Standards:**
+  - All user-visible strings (UI labels, buttons, empty states, validation messages, game rules, and Phase 2 plugin strings) must live in translation bundles—no hardcoded UI copy in components.
+  - Numbers and dates use `Intl.NumberFormat` and `Intl.DateTimeFormat` aligned with the active locale.
+  - HTML `<html lang="...">` attribute updates dynamically when the locale changes.
+- **Extensibility:** Adding a new language requires only adding a new locale folder (`src/i18n/locales/<lang>/`) and registering it in the supported locales list.
+
+### 5.2 Settings Page
+
+A dedicated **Settings** page is included in the primary navigation and structured as a modular list of sections so new capabilities can be added cleanly over time.
+
+#### Phase 1 Settings Sections
+1. **Language (`Langue`):**
+   - Selector for **English** / **Français** (plus optional *System Default*).
+2. **Appearance (`Apparence`):**
+   - Theme selector: **System** (default), **Light**, **Dark**.
+3. **About / App Info:**
+   - App version, offline/PWA install status.
+
+#### Planned / Extensible Settings Slots (Future-Ready)
+The Settings page layout is intentionally organized into pluggable section groups so future features drop in without redesign:
+- **Scoring Preferences** (e.g., customizable numpad quick presets, auto-sort debounce timing, keep screen awake / Wake Lock toggle).
+- **Data & Backup** (JSON export/import, clear history).
+- **Cloud Sync / Account** (when optional remote sync is added).
+
+---
+
+## 6. UI/UX & Responsive Design
+
+### 6.1 Tabletop-First Visual Design
+
+- **Theme:** System-matched **Light** and **Dark** modes with manual toggle in Settings.
+- **Readability:** High-contrast palette (WCAG AA+), bold `tabular-nums` typography for scores so numbers stay aligned and legible from across a table.
+- **Touch Ergonomics:** Minimum `44×44px` tap targets for all scoring buttons, numpad keys, and navigation controls.
+
+### 6.2 Responsive Layouts
+
+| Viewport | Navigation | Active Scoreboard Layout | Numpad / Round Entry |
+| :--- | :--- | :--- | :--- |
+| **Mobile (`< 768px`)** | Fixed bottom tab bar (`Play`, `Players`, `History`, `Settings`) | Single-column full-width player cards with large score & inline `+/-` | Slide-up bottom sheet |
+| **Desktop / Tablet (`>= 768px`)** | Persistent left sidebar or clean top nav bar | Centered readable column or responsive 2-column grid (preserving clear rank order `#1`, `#2`, ...) | Centered modal dialog + full keyboard support (`0–9`, `+`, `-`, `Enter`, `Esc`) |
+
+---
+
+## 7. Phase 2: Extensible Game Mode Plugin Architecture
+
+To ensure Phase 2 specific board games (such as *Flip 7*, *Skyjo*, and *Uno*) integrate seamlessly without rewriting Phase 1 code, the scoring engine and UI are built around a **Game Mode Plugin** contract from Day 1.
+
+The Phase 1 **Generic** scorer is itself implemented as the default plugin (`id: 'generic'`).
+
+### 7.1 Plugin Contract
+
+```ts
+import type { ComponentType } from 'react';
+import type { GameRules, GameSession, ScoreEntry } from '../models';
+
+export interface RoundEntryProps {
+  session: GameSession;
+  roundNumber: number;
+  onCommitRound: (entries: Omit<ScoreEntry, 'id' | 'createdAt'>[]) => void;
+  onCancel: () => void;
+}
+
+export interface ModeConfigProps {
+  config: Record<string, unknown>;
+  onChange: (nextConfig: Record<string, unknown>) => void;
+}
+
+export interface EndGameCheckResult {
+  shouldPromptEnd: boolean;
+  reasonKey?: string;               // i18n key explaining why end-of-game triggered
+  leadingPlayerIds: string[];
+}
+
+export interface GameModePlugin {
+  /** Unique stable identifier (e.g., 'generic', 'flip7', 'skyjo', 'uno') */
+  id: string;
+
+  /** i18n namespace & keys (supports 'en', 'fr', and future locales) */
+  i18nNamespace: string;
+  nameKey: string;
+  descriptionKey: string;
+
+  /** Default rules pre-filled in New Game Setup */
+  defaultRules: GameRules;
+  defaultModeConfig: Record<string, unknown>;
+
+  /** Whether users may override winCondition / targetScore / startingScore in setup */
+  allowRuleOverrides?: {
+    winCondition?: boolean;
+    startingScore?: boolean;
+    targetScore?: boolean;
+  };
+
+  /** Whether inline quick +/- buttons on player cards are enabled in this mode */
+  allowInlineQuickAdjust: boolean;
+
+  /** Optional custom setup controls for game-specific variants (e.g., Uno scoring variant) */
+  ConfigComponent?: ComponentType<ModeConfigProps>;
+
+  /**
+   * Custom Round Entry / Calculator UI.
+   * For Generic mode, this is the sequential numeric pad round entry.
+   * For Phase 2 modes, this can be a card picker, modifier calculator, or cross-player round form.
+   */
+  RoundEntryComponent: ComponentType<RoundEntryProps>;
+
+  /**
+   * Optional cross-player round validation & transformation hook.
+   * Runs before committing a round to apply game rules that depend on all players' inputs
+   * (e.g., doubling a player's round score if they didn't have the lowest score, or awarding
+   * opponents' remaining points to the round winner).
+   */
+  computeRoundEntries?: (
+    rawEntries: Omit<ScoreEntry, 'id' | 'createdAt'>[],
+    session: GameSession
+  ) => Omit<ScoreEntry, 'id' | 'createdAt'>[];
+
+  /** Evaluates whether the game's end condition has been reached after a round/entry */
+  checkEndGame?: (session: GameSession) => EndGameCheckResult;
+
+  /** Optional custom formatter for displaying structured ScoreEntry.metadata in the round log */
+  formatEntrySummary?: (entry: ScoreEntry, t: (key: string, opts?: Record<string, unknown>) => string) => string;
+}
+```
+
+### 7.2 Game Mode Registry
+
+- A central `GameModeRegistry` registers available `GameModePlugin` instances at app startup.
+- **New Game Setup** dynamically renders the list of registered modes (defaulting to `'generic'`).
+- **Active Scoreboard** delegates round entry, end-of-game checks, and history entry summaries to the active session's plugin (`registry.get(session.gameModeId)`).
+- **i18n Integration:** Each plugin registers its own translation resources under `plugin.i18nNamespace` for all supported locales (`en`, `fr`).
+
+### 7.3 Phase 2 Scope Note
+
+Concrete rule sets, card calculators, and variant options for specific board/card games (starting with **Flip 7**, **Skyjo**, and **Uno**) will be documented in a dedicated Phase 2 specification once Phase 1 is complete.
+
+---
+
+## 8. PWA & Offline Requirements
+
+- **Web App Manifest:** App name, short name, standalone display mode, theme colors (light/dark), and responsive app icons.
+- **Service Worker (`vite-plugin-pwa`):**
+  - Precaches all JS, CSS, HTML, fonts, and locale bundles so the app launches and operates 100% offline.
+  - Safe update strategy (notify user when a new version is available without interrupting an active game).
+- **Zero Network Dependency:** All Phase 1 functionality (players, groups, scoring, history, settings, EN/FR switching) works completely offline.
+
+---
+
+## 9. Phased Delivery Roadmap
+
+### Phase 1 — Core Generic Scorer
+1. **Project Foundation:** Vite + React + TypeScript + Tailwind CSS + PWA setup, Dexie.js database & repository layer, Theme provider, `i18next` (`en` & `fr`) setup.
+2. **Players & Groups:** Minimalist player CRUD, reusable player group CRUD, one-tap loading with per-game guest overrides.
+3. **Generic Game Mode & Active Scoreboard:** New game setup, `GameModePlugin` interface + `GenericGameMode`, live auto-sorted player cards with animated transitions and anti-jump debounce, inline `+/-`, numeric pad sheet/modal, optional "Score Round" flow, undo & editable score history, target score detection, and game summary screen.
+4. **Match History & Settings:** Auto-save/resume active game, completed match archive with player/group win counts, modular Settings page (Language + Theme).
+5. **Polish & Verification:** Mobile + desktop responsiveness, keyboard support on desktop, offline PWA testing, complete English & French translation coverage.
+
+### Phase 2 — Specific Board Game Modes
+1. Author dedicated Phase 2 Game Rules & UI specification (Flip 7, Skyjo, Uno).
+2. Implement each game as an isolated `GameModePlugin` with its own EN/FR translations, custom `RoundEntryComponent`, and unit-tested `computeRoundEntries` / `checkEndGame` rules.
