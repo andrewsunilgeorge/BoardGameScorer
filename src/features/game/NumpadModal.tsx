@@ -58,12 +58,8 @@ export function NumpadModal({
   };
 
   const handleConfirm = useCallback(() => {
-    if (delta === 0) {
-      onClose();
-      return;
-    }
     onApply(delta);
-  }, [delta, onApply, onClose]);
+  }, [delta, onApply]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {

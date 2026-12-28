@@ -28,6 +28,10 @@ export function PlayPage() {
     setJustFinished(completed);
   };
 
+  const handleAbandonGame = async (sessionId: string) => {
+    await storage.sessions.delete(sessionId);
+  };
+
   const handlePlayAgain = async () => {
     if (!justFinished) return;
     const now = new Date().toISOString();
@@ -61,6 +65,7 @@ export function PlayPage() {
         session={activeSession}
         onUpdateSession={handleUpdateSession}
         onFinishGame={handleFinishGame}
+        onAbandonGame={handleAbandonGame}
       />
     );
   }

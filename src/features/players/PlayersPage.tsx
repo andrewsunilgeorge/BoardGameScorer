@@ -135,7 +135,7 @@ export function PlayersPage() {
 
       {tab === 'players' ? (
         <section className="space-y-4">
-          <form onSubmit={handleAddPlayer} className="flex gap-2">
+          <form onSubmit={handleAddPlayer} className="flex items-stretch gap-2 w-full">
             <input
               type="text"
               value={newPlayerName}
@@ -144,13 +144,13 @@ export function PlayersPage() {
                 if (duplicateError) setDuplicateError(false);
               }}
               placeholder={t('players.addPlayerPlaceholder')}
-              className="flex-1 min-h-12 px-4 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-base focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="flex-1 min-w-0 min-h-12 px-4 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-base focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
             <button
               type="submit"
-              className="min-h-12 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold flex items-center gap-2 transition-colors"
+              className="shrink-0 min-h-12 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
             >
-              <UserPlus className="h-5 w-5" />
+              <UserPlus className="h-5 w-5 shrink-0" />
               <span className="hidden sm:inline">{t('players.addPlayer')}</span>
             </button>
           </form>

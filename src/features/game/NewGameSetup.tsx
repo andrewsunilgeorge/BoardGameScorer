@@ -271,19 +271,19 @@ export function NewGameSetup({ onStartGame }: NewGameSetupProps) {
         </div>
 
         {/* Add Guest */}
-        <form onSubmit={handleAddGuest} className="flex gap-2">
+        <form onSubmit={handleAddGuest} className="flex items-stretch gap-2 w-full">
           <input
             type="text"
             value={guestName}
             onChange={(e) => setGuestName(e.target.value)}
             placeholder={t('setup.addGuestPlaceholder')}
-            className="flex-1 min-h-11 px-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="flex-1 min-w-0 min-h-11 px-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
           />
           <button
             type="submit"
-            className="min-h-11 px-3.5 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 font-semibold flex items-center gap-1"
+            className="shrink-0 min-h-11 px-3.5 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 font-semibold flex items-center justify-center gap-1 whitespace-nowrap"
           >
-            <Plus className="h-4 w-4" />
+            <Plus className="h-4 w-4 shrink-0" />
             <span>{t('common.add')}</span>
           </button>
         </form>
@@ -328,32 +328,32 @@ export function NewGameSetup({ onStartGame }: NewGameSetupProps) {
             <button
               type="button"
               onClick={() => setWinCondition('highest')}
-              className={`min-h-11 px-3 rounded-xl text-sm font-semibold border flex items-center justify-center gap-2 transition-colors ${
+              className={`min-h-11 px-3 py-2 rounded-xl text-sm font-semibold border flex items-center justify-center gap-2 text-center transition-colors ${
                 winCondition === 'highest'
                   ? 'bg-indigo-600 border-indigo-600 text-white'
                   : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'
               }`}
             >
-              <ArrowDownNarrowWide className="h-4 w-4" />
+              <ArrowDownNarrowWide className="h-4 w-4 shrink-0" />
               <span>{t('setup.highestWins')}</span>
             </button>
             <button
               type="button"
               onClick={() => setWinCondition('lowest')}
-              className={`min-h-11 px-3 rounded-xl text-sm font-semibold border flex items-center justify-center gap-2 transition-colors ${
+              className={`min-h-11 px-3 py-2 rounded-xl text-sm font-semibold border flex items-center justify-center gap-2 text-center transition-colors ${
                 winCondition === 'lowest'
                   ? 'bg-indigo-600 border-indigo-600 text-white'
                   : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'
               }`}
             >
-              <ArrowUpNarrowWide className="h-4 w-4" />
+              <ArrowUpNarrowWide className="h-4 w-4 shrink-0" />
               <span>{t('setup.lowestWins')}</span>
             </button>
           </div>
         </div>
 
         <div className="grid grid-cols-2 gap-3">
-          <div>
+          <div className="flex flex-col justify-between">
             <label className="block text-sm font-medium mb-1">{t('setup.startingScore')}</label>
             <input
               type="number"
@@ -362,7 +362,7 @@ export function NewGameSetup({ onStartGame }: NewGameSetupProps) {
               className="w-full min-h-11 px-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
           </div>
-          <div>
+          <div className="flex flex-col justify-between">
             <label className="block text-sm font-medium mb-1">
               {t('setup.targetScore')}{' '}
               <span className="text-slate-400 font-normal">({t('common.optional')})</span>
