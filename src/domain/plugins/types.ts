@@ -19,8 +19,15 @@ export interface EndGameCheckResult {
   leadingPlayerIds: string[];
 }
 
+export interface ScoreboardProps {
+  session: GameSession;
+  onUpdateSession: (next: GameSession) => Promise<void>;
+  onFinishGame: (completed: GameSession) => Promise<void>;
+  onAbandonGame: (sessionId: string) => Promise<void>;
+}
+
 export interface GameModePlugin {
-  /** Unique stable identifier (e.g., 'generic', 'flip7', 'skyjo', 'uno') */
+  /** Unique stable identifier (e.g., 'generic', 'skull-king', 'flip7', 'skyjo', 'uno') */
   id: string;
 
   /** i18n namespace & keys (supports 'en', 'fr', and future locales) */
@@ -45,8 +52,11 @@ export interface GameModePlugin {
   /** Optional custom setup controls for game-specific variants */
   ConfigComponent?: ComponentType<ModeConfigProps>;
 
+  /** Optional custom full scoreboard component (defaults to ActiveScoreboard if omitted) */
+  ScoreboardComponent?: ComponentType<ScoreboardProps>;
+
   /** Custom Round Entry / Calculator UI */
-  RoundEntryComponent: ComponentType<RoundEntryProps>;
+  RoundEntryComponent?: ComponentType<RoundEntryProps>;
 
   /** Optional cross-player round validation & transformation hook */
   computeRoundEntries?: (

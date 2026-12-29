@@ -34,6 +34,10 @@
     "generic": {
       "name": "Generic Scorer",
       "description": "Flexible score tracker for any board or card game."
+    },
+    "skullKing": {
+      "name": "Skull King",
+      "description": "Bidding, tricks, bonuses, Kraken & rotating dealer."
     }
   },
   "setup": {
@@ -48,6 +52,11 @@
     "addSavedPlayers": "Saved Players",
     "noSavedPlayers": "No saved players yet. Add a guest above or create players in the Players tab.",
     "selectedPlayers": "Playing ({{count}})",
+    "seatOrderTitle": "Table Seat Order (Clockwise)",
+    "shuffleSeats": "Shuffle",
+    "firstDealer": "1st Dealer",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
     "rules": "Game Rules",
     "winCondition": "Win Condition",
     "highestWins": "Highest score wins",
@@ -161,5 +170,49 @@
     "storageLocalFirst": "Local-first (IndexedDB — Offline Ready)",
     "futureSection": "Coming Soon",
     "futureDescription": "Additional preferences such as custom quick presets, data export/import, and optional cloud sync will appear here."
+  },
+  "skullKing": {
+    "roundHeader": "Round {{round}}/{{total}} · {{cards}} cards",
+    "dealerBadge": "Dealer",
+    "bidLabel": "Bid",
+    "bidShort": "Bid: {{bid}}",
+    "tricksLabel": "Tricks Won",
+    "totalBids": "Total Bids: {{total}} / {{cards}}",
+    "tricksCounter": "Tricks: {{total}} / {{expected}}",
+    "krakenToggle": "Kraken",
+    "lockBids": "Lock Bids & Play Round",
+    "editBids": "Bids",
+    "bonusButton": "Bonus",
+    "allRoundsTitle": "All rounds completed!",
+    "allRoundsCompleted": "All {{count}} scheduled rounds have been played.",
+    "tricksMismatchTitle": "Tricks count mismatch",
+    "tricksMismatchBody": "{{total}} of {{expected}} expected tricks assigned. Did you forget to toggle Kraken or miss a player?",
+    "finalizeAnyway": "Finalize Anyway",
+    "historySummary": "Bid {{bid}} · Tricks {{tricks}}",
+    "historyBonus": "Bonus +{{bonus}}",
+    "config": {
+      "scoringSystem": "Scoring System",
+      "standardScoring": "Standard",
+      "standardHint": "+20×bid / -10×diff; 0-bid = ±10×cards",
+      "rascalScoring": "Rascal's Scoring",
+      "rascalHint": "+10×cards direct, +5×cards off by 1, 0 miss",
+      "roundPreset": "Round Schedule",
+      "presetStandard10": "Standard (1–10)",
+      "presetShort5Odd": "Skirmish (1,3,5,7,9)",
+      "presetShort5High": "Avoid Fight (6–10)",
+      "presetCustom": "Custom",
+      "customRoundsLabel": "Number of rounds (1–15)"
+    },
+    "bonus": {
+      "title": "Bonus Points",
+      "totalLabel": "Selected Bonus",
+      "standard14": "Standard 14 (Y/P/G)",
+      "black14": "Black 14 (Jolly Roger)",
+      "mermaidCaptured": "Mermaid by Pirate",
+      "lootAlliance": "Loot Alliance",
+      "pirateCaptured": "Pirate by Skull King",
+      "skullKingCaptured": "Skull King by Mermaid",
+      "missedBidNote": "Bonuses only count if the player meets their bid (half on off-by-1 in Rascal's Scoring)."
+    }
   }
 }

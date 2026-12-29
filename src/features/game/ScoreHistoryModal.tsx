@@ -2,6 +2,7 @@ import { Check, Pencil, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { GameSession, ScoreEntry } from '../../domain/models';
+import { gameModeRegistry } from '../../domain/plugins/registry';
 
 interface ScoreHistoryModalProps {
   session: GameSession;
@@ -21,6 +22,7 @@ export function ScoreHistoryModal({
   onClose,
 }: ScoreHistoryModalProps) {
   const { t } = useTranslation();
+  const plugin = gameModeRegistry.getOrDefault(session.gameModeId);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editValue, setEditValue] = useState<string>('');
 
@@ -82,7 +84,11 @@ export function ScoreHistoryModal({
             <p className="text-center text-slate-500 py-8">{t('game.historyModal.empty')}</p>
           ) : (
             <ul className="divide-y divide-slate-100 dark:divide-slate-800">
-              {reversed.map(({ entry, totalAfter }) => (
+              {reversed.map(({ entry, totalAfter }) => {
+                const detailSummary = plugin.formatEntrySummary
+                  ? plugin.formatEntrySummary(entry, (k, opts) => t(k, opts))
+                  : '';
+                return (
                 <li key={entry.id} className="py-3 flex items-center justify-between gap-3">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
@@ -95,7 +101,12 @@ export function ScoreHistoryModal({
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-slate-500 mt-1 tabular-nums">
+                    {detailSummary && (
+                      <p className="text-xs text-indigo-600 dark:text-indigo-400 mt-1 font-medium">
+                        {detailSummary}
+                      </p>
+                    )}
+                    <p className="text-xs text-slate-500 mt-0.5 tabular-nums">
                       {t('game.historyModal.totalAfter', { total: totalAfter })}
                     </p>
                   </div>
@@ -167,7 +178,8 @@ export function ScoreHistoryModal({
                     </div>
                   )}
                 </li>
-              ))}
+                );
+              })}
             </ul>
           )}
         </div>

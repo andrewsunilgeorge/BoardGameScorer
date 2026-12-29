@@ -1,13 +1,15 @@
 import { genericGameMode } from './generic/genericPlugin';
 import { gameModeRegistry } from './registry';
+import { skullKingGameMode } from './skullKing/skullKingPlugin';
 
 let initialized = false;
 
 /**
- * Registers built-in Phase 1 and future Phase 2 game mode plugins.
+ * Registers built-in Phase 1 and Phase 2 game mode plugins.
  */
 export function registerBuiltInGameModes(): void {
   if (initialized) return;
   gameModeRegistry.register(genericGameMode);
+  gameModeRegistry.register(skullKingGameMode);
   initialized = true;
 }

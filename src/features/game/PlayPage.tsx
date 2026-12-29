@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
 import type { GameSession } from '../../domain/models';
+import { gameModeRegistry } from '../../domain/plugins/registry';
 import { db } from '../../storage/dexie/db';
 import { storage } from '../../storage/dexie/repositories';
 import { ActiveScoreboard } from './ActiveScoreboard';
@@ -60,8 +61,10 @@ export function PlayPage() {
   }
 
   if (activeSession) {
+    const plugin = gameModeRegistry.getOrDefault(activeSession.gameModeId);
+    const Scoreboard = plugin.ScoreboardComponent ?? ActiveScoreboard;
     return (
-      <ActiveScoreboard
+      <Scoreboard
         session={activeSession}
         onUpdateSession={handleUpdateSession}
         onFinishGame={handleFinishGame}

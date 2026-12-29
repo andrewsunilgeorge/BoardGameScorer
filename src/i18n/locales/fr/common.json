@@ -34,6 +34,10 @@
     "generic": {
       "name": "Scoreur générique",
       "description": "Compteur de points flexible pour tout jeu de société ou de cartes."
+    },
+    "skullKing": {
+      "name": "Skull King",
+      "description": "Paris, plis, bonus, Kraken et donneur tournant."
     }
   },
   "setup": {
@@ -48,6 +52,11 @@
     "addSavedPlayers": "Joueurs enregistrés",
     "noSavedPlayers": "Aucun joueur enregistré. Ajoutez un invité ci-dessus ou créez des joueurs dans l'onglet Joueurs.",
     "selectedPlayers": "Participants ({{count}})",
+    "seatOrderTitle": "Ordre autour de la table (sens horaire)",
+    "shuffleSeats": "Mélanger",
+    "firstDealer": "1er Donneur",
+    "moveUp": "Monter",
+    "moveDown": "Descendre",
     "rules": "Règles de la partie",
     "winCondition": "Condition de victoire",
     "highestWins": "Score le plus élevé",
@@ -161,5 +170,49 @@
     "storageLocalFirst": "Local-first (IndexedDB — Hors ligne)",
     "futureSection": "Bientôt disponible",
     "futureDescription": "De futurs réglages (raccourcis personnalisés, import/export JSON, synchronisation cloud) apparaîtront ici."
+  },
+  "skullKing": {
+    "roundHeader": "Manche {{round}}/{{total}} · {{cards}} cartes",
+    "dealerBadge": "Donneur",
+    "bidLabel": "Pari",
+    "bidShort": "Pari : {{bid}}",
+    "tricksLabel": "Plis remportés",
+    "totalBids": "Total des paris : {{total}} / {{cards}}",
+    "tricksCounter": "Plis : {{total}} / {{expected}}",
+    "krakenToggle": "Kraken",
+    "lockBids": "Valider les paris",
+    "editBids": "Paris",
+    "bonusButton": "Bonus",
+    "allRoundsTitle": "Toutes les manches sont terminées !",
+    "allRoundsCompleted": "Les {{count}} manches prévues ont été jouées.",
+    "tricksMismatchTitle": "Nombre de plis incohérent",
+    "tricksMismatchBody": "{{total}} plis attribués sur {{expected}} attendus. Avez-vous oublié le bouton Kraken ou un joueur ?",
+    "finalizeAnyway": "Valider quand même",
+    "historySummary": "Pari {{bid}} · Plis {{tricks}}",
+    "historyBonus": "Bonus +{{bonus}}",
+    "config": {
+      "scoringSystem": "Système de score",
+      "standardScoring": "Standard",
+      "standardHint": "+20×pari / -10×écart ; pari 0 = ±10×cartes",
+      "rascalScoring": "Score du Flibustier",
+      "rascalHint": "+10×cartes exact, +5×cartes écart 1, 0 sinon",
+      "roundPreset": "Nombre de manches",
+      "presetStandard10": "Standard (1–10)",
+      "presetShort5Odd": "Escarmouche (1,3,5,7,9)",
+      "presetShort5High": "Hautes mers (6–10)",
+      "presetCustom": "Personnalisé",
+      "customRoundsLabel": "Nombre de manches (1–15)"
+    },
+    "bonus": {
+      "title": "Points bonus",
+      "totalLabel": "Bonus sélectionné",
+      "standard14": "14 standard (J/V/V)",
+      "black14": "14 noir (Jolly Roger)",
+      "mermaidCaptured": "Sirène par Pirate",
+      "lootAlliance": "Alliance Butin",
+      "pirateCaptured": "Pirate par Skull King",
+      "skullKingCaptured": "Skull King par Sirène",
+      "missedBidNote": "Les bonus ne comptent que si le pari est réussi (moitié à ±1 en mode Flibustier)."
+    }
   }
 }
