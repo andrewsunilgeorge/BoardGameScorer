@@ -43,6 +43,7 @@
   "setup": {
     "title": "New Game",
     "gameMode": "Game Mode",
+    "gameDate": "Date",
     "sessionTitle": "Game Name",
     "sessionTitlePlaceholder": "e.g. Friday Night Catan",
     "loadGroup": "Load a Group",

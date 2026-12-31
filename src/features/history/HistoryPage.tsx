@@ -71,6 +71,24 @@ export function HistoryPage() {
     [i18n.language],
   );
 
+  const dateOnlyFormatter = useMemo(
+    () =>
+      new Intl.DateTimeFormat(i18n.language, {
+        dateStyle: 'medium',
+      }),
+    [i18n.language],
+  );
+
+  const formatSessionDate = (session: GameSession): string => {
+    if (session.playedDate) {
+      const [y, m, d] = session.playedDate.split('-').map(Number);
+      if (y && m && d) {
+        return dateOnlyFormatter.format(new Date(y, m - 1, d));
+      }
+    }
+    return dateFormatter.format(new Date(session.completedAt ?? session.updatedAt));
+  };
+
   const handleDelete = async (id: string) => {
     if (!window.confirm(t('history.deleteMatchConfirm'))) return;
     await storage.sessions.delete(id);
@@ -117,7 +135,7 @@ export function HistoryPage() {
             const ranked = rankPlayers(session);
             const winners = ranked.filter((r) => r.rank === 1);
             const mode = gameModeRegistry.getOrDefault(session.gameModeId);
-            const dateStr = dateFormatter.format(new Date(session.completedAt ?? session.updatedAt));
+            const dateStr = formatSessionDate(session);
 
             return (
               <li

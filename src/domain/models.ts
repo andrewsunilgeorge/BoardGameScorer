@@ -54,6 +54,7 @@ export interface GameSession {
   players: GamePlayer[];
   entries: ScoreEntry[];
   winnerIds: string[];
+  playedDate?: string;
   startedAt: string;
   completedAt?: string | null;
   updatedAt: string;

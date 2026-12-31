@@ -20,6 +20,14 @@ interface NewGameSetupProps {
   onStartGame: (session: GameSession) => Promise<void>;
 }
 
+function getTodayLocalDateString(): string {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
 export function NewGameSetup({ onStartGame }: NewGameSetupProps) {
   const { t } = useTranslation();
   const modes = gameModeRegistry.list();
@@ -29,6 +37,7 @@ export function NewGameSetup({ onStartGame }: NewGameSetupProps) {
   const savedGroups = useLiveQuery(() => db.groups.orderBy('name').toArray(), []) ?? [];
 
   const [selectedModeId, setSelectedModeId] = useState(defaultMode.id);
+  const [playedDate, setPlayedDate] = useState<string>(getTodayLocalDateString);
   const [title, setTitle] = useState('');
   const [selectedGroupId, setSelectedGroupId] = useState<string | null>(null);
   const [selectedPlayers, setSelectedPlayers] = useState<GamePlayer[]>([]);
@@ -177,6 +186,7 @@ export function NewGameSetup({ onStartGame }: NewGameSetupProps) {
       players: selectedPlayers.map((p, idx) => ({ ...p, seatOrder: idx })),
       entries: [],
       winnerIds: [],
+      playedDate: playedDate || getTodayLocalDateString(),
       startedAt: now,
       completedAt: null,
       updatedAt: now,
@@ -193,46 +203,54 @@ export function NewGameSetup({ onStartGame }: NewGameSetupProps) {
         <h1 className="text-2xl font-bold tracking-tight">{t('setup.title')}</h1>
       </header>
 
-      {/* Game Mode Selector (Phase 1 Generic + future Phase 2 plugins) */}
-      <section className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 space-y-3 shadow-xs">
+      {/* Game Mode Selector (Dropdown + Date + Optional Name) */}
+      <section className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 space-y-3.5 shadow-xs">
         <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
           {t('setup.gameMode')}
         </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          {modes.map((mode) => {
-            const active = mode.id === selectedModeId;
-            return (
-              <button
-                key={mode.id}
-                type="button"
-                onClick={() => handleSelectMode(mode.id)}
-                className={`text-left p-3.5 rounded-xl border transition-all ${
-                  active
-                    ? 'border-indigo-600 bg-indigo-50/70 dark:bg-indigo-950/40 ring-1 ring-indigo-600'
-                    : 'border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50'
-                }`}
-              >
-                <p className="font-semibold text-base">{t(mode.nameKey)}</p>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                  {t(mode.descriptionKey)}
-                </p>
-              </button>
-            );
-          })}
+
+        <div className="space-y-1.5">
+          <select
+            aria-label={t('setup.gameMode')}
+            value={selectedModeId}
+            onChange={(e) => handleSelectMode(e.target.value)}
+            className="w-full min-h-11 px-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-semibold text-base focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          >
+            {modes.map((mode) => (
+              <option key={mode.id} value={mode.id}>
+                {t(mode.nameKey)}
+              </option>
+            ))}
+          </select>
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            {t(activeMode.descriptionKey)}
+          </p>
         </div>
 
-        <div className="pt-1">
-          <label className="block text-sm font-medium mb-1">
-            {t('setup.sessionTitle')}{' '}
-            <span className="text-slate-400 font-normal">({t('common.optional')})</span>
-          </label>
-          <input
-            type="text"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder={t('setup.sessionTitlePlaceholder')}
-            className="w-full min-h-11 px-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-          />
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label className="block text-sm font-medium mb-1">{t('setup.gameDate')}</label>
+            <input
+              type="date"
+              value={playedDate}
+              onChange={(e) => setPlayedDate(e.target.value)}
+              className="w-full min-w-0 min-h-11 px-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium mb-1">
+              {t('setup.sessionTitle')}{' '}
+              <span className="text-slate-400 font-normal">({t('common.optional')})</span>
+            </label>
+            <input
+              type="text"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder={t('setup.sessionTitlePlaceholder')}
+              className="w-full min-w-0 min-h-11 px-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
         </div>
 
         {ModeConfigComponent && (

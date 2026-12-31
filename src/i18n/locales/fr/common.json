@@ -43,6 +43,7 @@
   "setup": {
     "title": "Nouvelle partie",
     "gameMode": "Mode de jeu",
+    "gameDate": "Date",
     "sessionTitle": "Nom de la partie",
     "sessionTitlePlaceholder": "ex. Soirée Catan",
     "loadGroup": "Charger un groupe",
