@@ -42,6 +42,10 @@
     "akropolis": {
       "name": "Akropolis",
       "description": "End-of-game city scoring by district, plazas, variants & Athena."
+    },
+    "fiveCrowns": {
+      "name": "Five Crowns",
+      "description": "11 rounds (3→K), rotating wild cards, lowest score wins."
     }
   },
   "setup": {
@@ -83,6 +87,7 @@
     "roundLog": "Round Log",
     "finishGame": "Finish",
     "abandonGame": "Abandon",
+    "dealerBadge": "Dealer",
     "newGame": "New Game",
     "playAgain": "Play Again",
     "keepPlaying": "Keep Playing",
@@ -260,6 +265,34 @@
       "variantsTitle": "Base Game Variants (×2)",
       "enableAll": "All",
       "disableAll": "None"
+    }
+  },
+  "fiveCrowns": {
+    "roundHeader": "Round {{round}}/{{total}} · {{cards}} cards",
+    "wildPill": "Wild: {{rank}} (20 pts)",
+    "wildShort": "Wild",
+    "outButton": "Out (0)",
+    "outBadge": "Out (0)",
+    "cardsButton": "Cards",
+    "allRoundsTitle": "Kings have gone wild — Game Complete!",
+    "allRoundsCompleted": "All {{count}} scheduled rounds have been played.",
+    "noOutWarningTitle": "No player went out in Round {{round}}",
+    "noOutWarningBody": "Usually at least one player scores 0 (went out) to end a round. Do you still want to finalize?",
+    "ranks": {
+      "11": "J",
+      "12": "Q",
+      "13": "K",
+      "joker": "Joker"
+    },
+    "config": {
+      "roundRange": "Round Range (Start → End Card)",
+      "startCard": "Start Card",
+      "endCard": "End Card"
+    },
+    "calculator": {
+      "cardsTab": "Card Calculator",
+      "numpadTab": "Numpad",
+      "roundPenalty": "Leftover Card Points"
     }
   }
 }

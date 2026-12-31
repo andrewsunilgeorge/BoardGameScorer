@@ -1,4 +1,5 @@
 import { akropolisGameMode } from './akropolis/akropolisPlugin';
+import { fiveCrownsGameMode } from './fiveCrowns/fiveCrownsPlugin';
 import { genericGameMode } from './generic/genericPlugin';
 import { gameModeRegistry } from './registry';
 import { skullKingGameMode } from './skullKing/skullKingPlugin';
@@ -13,5 +14,6 @@ export function registerBuiltInGameModes(): void {
   gameModeRegistry.register(genericGameMode);
   gameModeRegistry.register(skullKingGameMode);
   gameModeRegistry.register(akropolisGameMode);
+  gameModeRegistry.register(fiveCrownsGameMode);
   initialized = true;
 }

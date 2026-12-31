@@ -109,3 +109,17 @@ export function checkDefaultTargetScore(session: GameSession): EndGameCheckResul
     leadingPlayerIds,
   };
 }
+
+/**
+ * Core table-order dealer rotation shared across Generic Scorer and all Phase 2 games.
+ * Rotates clockwise through players sorted by seatOrder for each 1-indexed round.
+ */
+export function getDealerPlayerId(
+  players: GameSession['players'],
+  roundNumber: number,
+): string | null {
+  if (players.length === 0) return null;
+  const ordered = [...players].sort((a, b) => a.seatOrder - b.seatOrder);
+  const idx = (((roundNumber - 1) % ordered.length) + ordered.length) % ordered.length;
+  return ordered[idx]?.playerId ?? null;
+}

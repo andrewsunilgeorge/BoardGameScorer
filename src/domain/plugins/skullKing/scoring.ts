@@ -1,6 +1,8 @@
-import type { GamePlayer, GameSession } from '../../models';
-import { rankPlayers } from '../../ranking';
+import type { GameSession } from '../../models';
+import { getDealerPlayerId, rankPlayers } from '../../ranking';
 import type { EndGameCheckResult } from '../types';
+
+export { getDealerPlayerId };
 
 export type SkullKingScoringSystem = 'standard' | 'rascal';
 export type SkullKingRoundPreset = 'standard10' | 'short5_odd' | 'short5_high' | 'custom';
@@ -69,13 +71,6 @@ export function getCardsForRound(config: SkullKingConfig, roundNumber: number): 
     return schedule[roundNumber - 1];
   }
   return Math.max(1, roundNumber);
-}
-
-export function getDealerPlayerId(players: GamePlayer[], roundNumber: number): string | null {
-  if (players.length === 0) return null;
-  const ordered = [...players].sort((a, b) => a.seatOrder - b.seatOrder);
-  const idx = ((roundNumber - 1) % ordered.length + ordered.length) % ordered.length;
-  return ordered[idx]?.playerId ?? null;
 }
 
 export interface SkullKingScoreCalculation {

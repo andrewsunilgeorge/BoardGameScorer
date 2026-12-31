@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import {
   AlertTriangle,
   CheckCircle2,
+  Crown,
   Flag,
   History,
   Minus,
@@ -16,7 +17,12 @@ import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { GameSession, ScoreEntry } from '../../domain/models';
 import { gameModeRegistry } from '../../domain/plugins/registry';
-import { getNextRoundNumber, getWinnerIds, rankPlayers } from '../../domain/ranking';
+import {
+  getDealerPlayerId,
+  getNextRoundNumber,
+  getWinnerIds,
+  rankPlayers,
+} from '../../domain/ranking';
 import { NumpadModal } from './NumpadModal';
 import { ScoreHistoryModal } from './ScoreHistoryModal';
 
@@ -161,6 +167,7 @@ export function ActiveScoreboard({
   };
 
   const ranked = rankPlayers(session);
+  const dealerPlayerId = getDealerPlayerId(session.players, nextRoundNumber);
   const endCheck = plugin.checkEndGame ? plugin.checkEndGame(session) : null;
   const showTargetBanner = Boolean(endCheck?.shouldPromptEnd && !dismissedTargetBanner);
   const numpadTarget = numpadPlayerId
@@ -297,6 +304,7 @@ export function ActiveScoreboard({
           const pending = pendingDeltas[player.playerId] ?? 0;
           const displayScore = score + pending;
           const isLeader = rank === 1 && session.entries.length > 0;
+          const isDealer = player.playerId === dealerPlayerId;
 
           return (
             <motion.div
@@ -311,12 +319,12 @@ export function ActiveScoreboard({
                     : 'border-slate-200 dark:border-slate-800'
               }`}
             >
-              {/* Row 1: Compact Rank + Full Player Name (no truncation) + History */}
+              {/* Row 1: Compact Rank + Full Player Name (no truncation) + Dealer Badge + History */}
               <div className="flex items-start justify-between gap-2">
                 <button
                   type="button"
                   onClick={() => setNumpadPlayerId(player.playerId)}
-                  className="flex-1 min-w-0 text-left flex items-start gap-2 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                  className="flex-1 min-w-0 text-left flex items-start gap-2 flex-wrap rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
                 >
                   <span
                     className={`h-6 min-w-6 px-1.5 rounded-lg text-[11px] font-extrabold flex items-center justify-center shrink-0 tabular-nums mt-0.5 ${
@@ -333,6 +341,13 @@ export function ActiveScoreboard({
                   <span className="font-semibold text-[15px] leading-snug break-words">
                     {player.nameSnapshot}
                   </span>
+
+                  {isDealer && (
+                    <span className="inline-flex items-center gap-0.5 text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300 mt-0.5 shrink-0">
+                      <Crown className="h-3 w-3" />
+                      {t('game.dealerBadge')}
+                    </span>
+                  )}
                 </button>
 
                 <button

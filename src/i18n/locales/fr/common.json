@@ -42,6 +42,10 @@
     "akropolis": {
       "name": "Akropolis",
       "description": "Décompte final par quartiers, places, variantes et Athéna."
+    },
+    "fiveCrowns": {
+      "name": "Five Crowns",
+      "description": "11 manches (3→R), jokers tournants, le score le plus bas gagne."
     }
   },
   "setup": {
@@ -83,6 +87,7 @@
     "roundLog": "Journal",
     "finishGame": "Terminer",
     "abandonGame": "Abandonner",
+    "dealerBadge": "Donneur",
     "newGame": "Nouvelle partie",
     "playAgain": "Rejouer",
     "keepPlaying": "Continuer",
@@ -260,6 +265,34 @@
       "variantsTitle": "Variantes du jeu de base (×2)",
       "enableAll": "Toutes",
       "disableAll": "Aucune"
+    }
+  },
+  "fiveCrowns": {
+    "roundHeader": "Manche {{round}}/{{total}} · {{cards}} cartes",
+    "wildPill": "Joker : {{rank}} (20 pts)",
+    "wildShort": "Joker",
+    "outButton": "Fini (0)",
+    "outBadge": "Fini (0)",
+    "cardsButton": "Cartes",
+    "allRoundsTitle": "Toutes les manches sont terminées !",
+    "allRoundsCompleted": "Les {{count}} manches prévues ont été jouées.",
+    "noOutWarningTitle": "Aucun joueur à 0 — Manche {{round}}",
+    "noOutWarningBody": "Normalement au moins un joueur termine à 0 point pour clore la manche. Valider quand même ?",
+    "ranks": {
+      "11": "V",
+      "12": "D",
+      "13": "R",
+      "joker": "Joker"
+    },
+    "config": {
+      "roundRange": "Plage de manches (Carte début → fin)",
+      "startCard": "Carte de début",
+      "endCard": "Carte de fin"
+    },
+    "calculator": {
+      "cardsTab": "Calculateur de cartes",
+      "numpadTab": "Pavé numérique",
+      "roundPenalty": "Points des cartes restantes"
     }
   }
 }
