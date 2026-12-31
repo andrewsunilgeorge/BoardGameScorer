@@ -1,6 +1,6 @@
 # Board Game Scorer — Product & Technical Specification
 
-> **Status:** v1.2.0 (Phase 1 & Phase 2 Skull King Implemented & Deployed)  
+> **Status:** v1.3.0 (Phase 1 & Phase 2 Skull King Implemented & Deployed)  
 > **Scope:** Phase 1 (Generic Board Game Scorer, Multi-Language Support, Settings, PWA) & Phase 2 Extensible Game Mode Architecture
 
 ---
