@@ -112,7 +112,7 @@ export function SettingsPage() {
         <dl className="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
           <div className="py-2 flex items-center justify-between">
             <dt className="text-slate-500 dark:text-slate-400">{t('settings.versionLabel')}</dt>
-            <dd className="font-mono font-medium">0.1.0</dd>
+            <dd className="font-mono font-medium">v{__APP_VERSION__}</dd>
           </div>
           <div className="py-2 flex items-center justify-between gap-4">
             <dt className="text-slate-500 dark:text-slate-400">{t('settings.storageLabel')}</dt>
