@@ -132,9 +132,9 @@ export function HistoryPage() {
       ) : tab === 'matches' ? (
         <ul className="space-y-3">
           {completed.map((session) => {
-            const ranked = rankPlayers(session);
-            const winners = ranked.filter((r) => r.rank === 1);
             const mode = gameModeRegistry.getOrDefault(session.gameModeId);
+            const ranked = mode.rankPlayers ? mode.rankPlayers(session) : rankPlayers(session);
+            const winners = ranked.filter((r) => r.rank === 1);
             const dateStr = formatSessionDate(session);
 
             return (

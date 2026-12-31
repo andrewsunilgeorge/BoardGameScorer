@@ -36,10 +36,13 @@ export function PlayPage() {
   const handlePlayAgain = async () => {
     if (!justFinished) return;
     const now = new Date().toISOString();
+    const cleanedModeConfig = { ...justFinished.modeConfig };
+    delete cleanedModeConfig.draftScores;
     const rematch: GameSession = {
       ...justFinished,
       id: crypto.randomUUID(),
       status: 'active',
+      modeConfig: cleanedModeConfig,
       entries: [],
       winnerIds: [],
       startedAt: now,

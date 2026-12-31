@@ -38,6 +38,10 @@
     "skullKing": {
       "name": "Skull King",
       "description": "Bidding, tricks, bonuses, Kraken & rotating dealer."
+    },
+    "akropolis": {
+      "name": "Akropolis",
+      "description": "End-of-game city scoring by district, plazas, variants & Athena."
     }
   },
   "setup": {
@@ -214,6 +218,48 @@
       "pirateCaptured": "Pirate by Skull King",
       "skullKingCaptured": "Skull King by Mermaid",
       "missedBidNote": "Bonuses only count if the player meets their bid (half on off-by-1 in Rascal's Scoring)."
+    }
+  },
+  "akropolis": {
+    "suspenseHint": "Final scores & winner stay hidden until all categories are entered.",
+    "districtValue": "District Value",
+    "plazaStars": "Plaza Stars",
+    "levelHelper": "Level 1 / 2 / 3 helper",
+    "stonesLabel": "Leftover Stones",
+    "athenaStatueToggle": "Statue of Athena completed",
+    "revealFinalScores": "Reveal Final Scores",
+    "variantPrefix": "Variant",
+    "categories": {
+      "houses": "Houses",
+      "markets": "Markets",
+      "barracks": "Barracks",
+      "temples": "Temples",
+      "gardens": "Gardens",
+      "stones": "Stones"
+    },
+    "rules": {
+      "houses": "Blue: Only your largest contiguous group of Houses counts (level-weighted).",
+      "markets": "Yellow: Only Markets not adjacent to another Market count.",
+      "barracks": "Red: Only Barracks placed on the outer edge of your city count.",
+      "temples": "Purple: Only Temples completely surrounded on all 6 sides count.",
+      "gardens": "Green: All visible Gardens count anywhere in your city.",
+      "stones": "1 pt per leftover stone (5 pts/stone if Athena's statue is completed). Stones break ties."
+    },
+    "variantRules": {
+      "houses": "Group value ≥ 10 automatically doubles your Houses points (×2).",
+      "markets": "Markets adjacent to a Market Plaza count double value.",
+      "barracks": "Barracks with 3 or 4 empty adjacent spaces count double value.",
+      "temples": "Temples built on Level 2 or higher count double value.",
+      "gardens": "Gardens adjacent to a lake (enclosed empty space) count double value."
+    },
+    "config": {
+      "athenaTitle": "Athena Expansion",
+      "athenaHint": "Players who complete Athena's Statue score 5 pts per leftover stone.",
+      "on": "On",
+      "off": "Off",
+      "variantsTitle": "Base Game Variants (×2)",
+      "enableAll": "All",
+      "disableAll": "None"
     }
   }
 }

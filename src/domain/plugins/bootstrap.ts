@@ -1,3 +1,4 @@
+import { akropolisGameMode } from './akropolis/akropolisPlugin';
 import { genericGameMode } from './generic/genericPlugin';
 import { gameModeRegistry } from './registry';
 import { skullKingGameMode } from './skullKing/skullKingPlugin';
@@ -11,5 +12,6 @@ export function registerBuiltInGameModes(): void {
   if (initialized) return;
   gameModeRegistry.register(genericGameMode);
   gameModeRegistry.register(skullKingGameMode);
+  gameModeRegistry.register(akropolisGameMode);
   initialized = true;
 }

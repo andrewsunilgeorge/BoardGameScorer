@@ -2,6 +2,7 @@ import { History, Plus, RotateCcw, Trophy } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import type { GameSession } from '../../domain/models';
+import { gameModeRegistry } from '../../domain/plugins/registry';
 import { rankPlayers } from '../../domain/ranking';
 
 interface GameSummaryProps {
@@ -13,7 +14,8 @@ interface GameSummaryProps {
 export function GameSummary({ session, onPlayAgain, onNewGame }: GameSummaryProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const ranked = rankPlayers(session);
+  const plugin = gameModeRegistry.getOrDefault(session.gameModeId);
+  const ranked = plugin.rankPlayers ? plugin.rankPlayers(session) : rankPlayers(session);
   const winners = ranked.filter((r) => r.rank === 1);
 
   return (

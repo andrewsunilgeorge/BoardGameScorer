@@ -38,6 +38,10 @@
     "skullKing": {
       "name": "Skull King",
       "description": "Paris, plis, bonus, Kraken et donneur tournant."
+    },
+    "akropolis": {
+      "name": "Akropolis",
+      "description": "Décompte final par quartiers, places, variantes et Athéna."
     }
   },
   "setup": {
@@ -214,6 +218,48 @@
       "pirateCaptured": "Pirate par Skull King",
       "skullKingCaptured": "Skull King par Sirène",
       "missedBidNote": "Les bonus ne comptent que si le pari est réussi (moitié à ±1 en mode Flibustier)."
+    }
+  },
+  "akropolis": {
+    "suspenseHint": "Les scores finaux et le vainqueur restent cachés jusqu'au décompte final.",
+    "districtValue": "Valeur quartiers",
+    "plazaStars": "Étoiles places",
+    "levelHelper": "Aide niveaux 1 / 2 / 3",
+    "stonesLabel": "Pierres restantes",
+    "athenaStatueToggle": "Statue d'Athéna complétée",
+    "revealFinalScores": "Révéler les scores finaux",
+    "variantPrefix": "Variante",
+    "categories": {
+      "houses": "Habitations",
+      "markets": "Marchés",
+      "barracks": "Casernes",
+      "temples": "Temples",
+      "gardens": "Jardins",
+      "stones": "Pierres"
+    },
+    "rules": {
+      "houses": "Bleu : Seul votre plus grand groupe d'Habitations adjacentes compte (selon la hauteur).",
+      "markets": "Jaune : Seuls les Marchés isolés (non adjacents à un autre Marché) comptent.",
+      "barracks": "Rouge : Seules les Casernes en périphérie de votre cité comptent.",
+      "temples": "Violet : Seuls les Temples totalement entourés sur leurs 6 côtés comptent.",
+      "gardens": "Vert : Tous les Jardins visibles comptent, sans condition.",
+      "stones": "1 pt par pierre restante (5 pts/pierre avec la statue d'Athéna). Les pierres départagent les égalités."
+    },
+    "variantRules": {
+      "houses": "Valeur du groupe ≥ 10 : points des Habitations doublés automatiquement (×2).",
+      "markets": "Les Marchés adjacents à une Place Marché valent le double.",
+      "barracks": "Les Casernes avec 3 ou 4 espaces vides adjacents valent le double.",
+      "temples": "Les Temples construits au niveau 2 ou plus valent le double.",
+      "gardens": "Les Jardins adjacents à un lac (case vide entourée) valent le double."
+    },
+    "config": {
+      "athenaTitle": "Extension Athéna",
+      "athenaHint": "Les joueurs ayant complété la statue d'Athéna marquent 5 pts par pierre.",
+      "on": "Activé",
+      "off": "Désactivé",
+      "variantsTitle": "Variantes du jeu de base (×2)",
+      "enableAll": "Toutes",
+      "disableAll": "Aucune"
     }
   }
 }

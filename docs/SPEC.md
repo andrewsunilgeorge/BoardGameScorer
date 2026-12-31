@@ -396,4 +396,5 @@ Concrete rule sets, card calculators, and variant options for specific board/car
 
 ### Phase 2 — Specific Board Game Modes (In Progress)
 1. **Skull King (Completed):** See [PHASE2_SKULL_KING.md](./PHASE2_SKULL_KING.md) — Standard & Rascal's scoring, round schedules, two-step Bidding → Tricks & Bonuses scoreboard, Kraken toggle, guided Bonus Picker, rotating Dealer badge, and EN/FR translations.
-2. **Upcoming Modes:** Author dedicated Phase 2 specs and `GameModePlugin` implementations for **Flip 7**, **Skyjo**, and **Uno**.
+2. **Akropolis (Completed):** See [PHASE2_AKROPOLIS.md](./PHASE2_AKROPOLIS.md) — Suspense-preserving category-by-category scorecard (Houses, Markets, Barracks, Temples, Gardens, Stones), optional Level 1/2/3 helper, individual Base Variants (auto-doubling Houses ≥ 10), Athena expansion (5 pts/stone), official Stones tie-breaker, and EN/FR translations.
+3. **Upcoming Modes:** Author dedicated Phase 2 specs and `GameModePlugin` implementations for **Flip 7**, **Skyjo**, and **Uno**.

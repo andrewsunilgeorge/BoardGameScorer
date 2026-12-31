@@ -67,6 +67,9 @@ export interface GameModePlugin {
   /** Evaluates whether the game's end condition has been reached */
   checkEndGame?: (session: GameSession) => EndGameCheckResult;
 
+  /** Optional custom ranking / tie-breaker hook (e.g., Akropolis Stones tie-breaker) */
+  rankPlayers?: (session: GameSession) => import('../models').RankedPlayer[];
+
   /** Optional custom formatter for structured ScoreEntry.metadata in history */
   formatEntrySummary?: (
     entry: ScoreEntry,
