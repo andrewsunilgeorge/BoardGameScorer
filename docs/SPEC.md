@@ -1,6 +1,6 @@
 # Board Game Scorer — Product & Technical Specification
 
-> **Status:** v1.1 (Phase 1 Implemented & Deployed)  
+> **Status:** v1.2 (Phase 1 & Phase 2 Skull King Implemented & Deployed)  
 > **Scope:** Phase 1 (Generic Board Game Scorer, Multi-Language Support, Settings, PWA) & Phase 2 Extensible Game Mode Architecture
 
 ---
@@ -128,6 +128,7 @@ export interface GameSession {
   players: GamePlayer[];
   entries: ScoreEntry[];      // Source of truth for scores; totals are derived from startingScore + sum(delta)
   winnerIds: string[];        // Populated on completion (supports ties)
+  playedDate?: string;        // Selected local date (YYYY-MM-DD, defaults to current date)
   startedAt: string;
   completedAt?: string | null;
   updatedAt: string;
@@ -162,13 +163,19 @@ export interface AppSettings {
 ### 4.2 New Game Setup
 
 Before starting a game, the user configures:
-1. **Game Mode:** Defaults to **Generic** (Phase 2 modes will appear in this selector).
-2. **Players:** Pick a saved **Group** (one tap) and/or select individual **Players** or quick-add a **Guest** player by name. Minimum 1 player (typically 2+).
-3. **Game Rules:**
+1. **Game Mode & Date:**
+   - **Game Mode Dropdown (`<select>`):** Defaults to **Generic Scorer** and lists all registered Phase 2 modes (e.g., **Skull King**), with the selected mode's description shown below.
+   - **Date Selector (`<input type="date">`):** Defaults to the current local date (`YYYY-MM-DD`), saved as `playedDate` on `GameSession` and displayed in Match History.
+   - **Game Name (Optional):** Custom session title (defaults to the game mode name).
+   - **Mode-Specific Options:** Rendered dynamically via `plugin.ConfigComponent` when provided.
+2. **Players & Table Seat Order:**
+   - Pick a saved **Group** (one tap) and/or select individual **Players** or quick-add a **Guest** player by name. Minimum 1 player (typically 2+).
+   - Selected players appear in a **numbered clockwise Seat Order list** (`1, 2, 3, …`) with **Move Up (`↑`) / Move Down (`↓`)** controls, a one-tap **Shuffle** button, and a **1st Dealer** badge on Seat #1.
+3. **Game Rules** *(shown when allowed by `plugin.allowRuleOverrides`)*:
    - **Win Condition:** Highest score wins (default) or Lowest score wins.
    - **Starting Score:** Default `0` (supports positive or negative starting values).
    - **Target Score:** Optional numeric threshold (empty = no target / play until manually ended).
-4. **Active Game Guard:** Because the app maintains **one active game at a time**, starting a new game while one is in progress prompts the user to either **Resume**, **Finish & Save**, or **Discard** the current game.
+4. **Active Game Guard:** Because the app maintains **one active game at a time**, an active session resumes automatically until finished or abandoned.
 
 ### 4.3 Active Game Scoreboard & Live Ordering
 
@@ -387,6 +394,6 @@ Concrete rule sets, card calculators, and variant options for specific board/car
 4. **Match History & Settings:** Auto-save/resume active game, completed match archive with player/group win counts, modular Settings page (Language + Theme).
 5. **Polish & Verification:** Mobile + desktop responsiveness, form/button alignment, keyboard support on desktop, offline PWA build, and English & French translation coverage.
 
-### Phase 2 — Specific Board Game Modes (Next)
-1. Author dedicated Phase 2 Game Rules & UI specification (Flip 7, Skyjo, Uno).
-2. Implement each game as an isolated `GameModePlugin` with its own EN/FR translations, custom `RoundEntryComponent`, and unit-tested `computeRoundEntries` / `checkEndGame` rules.
+### Phase 2 — Specific Board Game Modes (In Progress)
+1. **Skull King (Completed):** See [PHASE2_SKULL_KING.md](./PHASE2_SKULL_KING.md) — Standard & Rascal's scoring, round schedules, two-step Bidding → Tricks & Bonuses scoreboard, Kraken toggle, guided Bonus Picker, rotating Dealer badge, and EN/FR translations.
+2. **Upcoming Modes:** Author dedicated Phase 2 specs and `GameModePlugin` implementations for **Flip 7**, **Skyjo**, and **Uno**.
